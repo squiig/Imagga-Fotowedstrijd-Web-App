@@ -1,0 +1,7 @@
+FROM node:latest
+
+WORKDIR /usr/gateway
+COPY . .
+RUN npm install
+
+CMD [ "npm","start" ]
