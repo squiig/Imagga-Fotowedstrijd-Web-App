@@ -1,6 +1,5 @@
 version: "3.9"
 services:
-
   apigateway:
     container_name: apigateway
     build:
@@ -30,3 +29,5 @@ services:
       - 27017
     volumes:
       - submissiondb:/data/db
+volumes:
+  submissiondb:
