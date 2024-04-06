@@ -19,8 +19,6 @@ services:
       - 3000
     depends_on:
       - submissiondb
-    links:
-      - submissiondb:submissiondb
   submissiondb:
     container_name: submissiondb
     image: mongo:latest
