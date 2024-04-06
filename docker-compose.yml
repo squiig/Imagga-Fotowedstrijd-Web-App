@@ -1,12 +1,5 @@
 version: "3.9"
 services:
-  apigateway:
-    container_name: apigateway
-    build:
-      context: api-gateway
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
   submissionservice:
     container_name: submissionservice
     build:
