@@ -8,3 +8,25 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
+  submissionservice:
+    container_name: submissionservice
+    build:
+      context: submissionservice
+      dockerfile: Dockerfile
+    environment:
+      PORT: 3000
+      MONGO_URL: mongodb://submissiondb:27017/submissions
+    expose:
+      - 3000
+    depends_on:
+      - submissiondb
+    links:
+      - submissiondb:submissiondb
+  submissiondb:
+    container_name: submissiondb
+    image: mongo:latest
+    restart: always
+    expose:
+      - 27017
+    volumes:
+      - submissiondb:/data/db
