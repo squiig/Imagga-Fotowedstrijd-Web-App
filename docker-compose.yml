@@ -10,7 +10,7 @@ services:
   submissionservice:
     container_name: submissionservice
     build:
-      context: submissionservice
+      context: submission-service
       dockerfile: Dockerfile
     environment:
       PORT: 3000
