@@ -24,6 +24,15 @@ services:
       context: TargetService
       dockerfile: Dockerfile
 
+  targetdb:
+    container_name: targetdb
+    image: mongo:latest
+    restart: always
+    expose:
+      - 27017
+    volumes:
+      - targetdb:/data/db  
+
   submissionservice:
     container_name: submissionservice
     build:
@@ -40,6 +49,7 @@ services:
       - 3000
     depends_on:
       - submissiondb
+
   submissiondb:
     container_name: submissiondb
     image: mongo:latest
@@ -66,3 +76,4 @@ services:
 volumes:
   data:
   submissiondb:
+  targetdb:
