@@ -11,12 +11,11 @@ app.post('/upload', async (req, res) => {
     pool.getConnection()
       .then(async conn => {
         const result = await conn.query("INSERT INTO target value (?, ?, ?, ?, ?, ?)", [null, req.body.additionalString.user_id, req.body.additionalString.starttime, req.body.additionalString.endtime, req.body.additionalString.description, req.body.imageData]);
-        console.log(result);
         conn.end();
 
-        return { data: result, success: true };
+        return { data: "Written Succesfully", success: true };
       })
-      .then(response => res.json(response))
+      .then(response => res.json(JSON.stringify(response)))
       .catch(err => {
         console.error("Error receiving data:", err);
         res.status(500).json({ message: "Error processing request" });

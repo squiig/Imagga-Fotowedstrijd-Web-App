@@ -1,27 +1,24 @@
 const express = require('express');
-var router = express.Router();
+const multer = require('multer');
 
-const userService = `http://userservice:${process.env.PORT}`;
-const axios = require('axios');
+const app = express();
+const upload = multer(); 
 
-/* GET all users. */
-router.get('/', async function(req, res) {
-	try {
-	  const response = await fetch("http://userservice:" + process.env.PORT + "/users");
-	  const result = await response.json();
+
+/* GET users listing. */
+app.post('/', upload.none(), async function(req, res) {
+
+	const jsonData = JSON.stringify(req.body);
+	const response = await fetch("http://userservice:" + process.env.PORT + "/create", {
+	  method: 'POST', // Specify POST method for sending data
+	  headers: {
+		'Content-Type': 'application/json' // Set content type to JSON
+	  },
+	  body: jsonData
+	});
   
-	  console.log(result); // Log for debugging
-  
-	  // Send the fetched result back to Postman
-	  res.json(result);
-	} catch (error) {
-	  console.error("Error fetching data:", error);
-	  // Handle errors gracefully and send an appropriate response
-	  res.status(500).json({ message: "Error fetching user data" });
-	}
+	const result = await response.text();
+	res.json(result);
   });
-//GET specific Users
-
-
-
-module.exports = router;
+  
+  module.exports = app;	
