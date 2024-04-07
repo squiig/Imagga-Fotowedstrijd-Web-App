@@ -23,6 +23,9 @@ services:
     build:
       context: TargetService
       dockerfile: Dockerfile
+    environment:
+      MONGO_URL: mongodb://targetdb:27017/targets
+      
 
   targetdb:
     container_name: targetdb

@@ -1,23 +1,26 @@
 const mongoose = require('mongoose')
 
 var targetSchema = new mongoose.Schema({
-    createdByUser: { 
+    user_id: { 
         type: String, 
         required: true 
     }, 
-    location: { 
+    starttime: { 
         type: String, 
         required: true, 
         maxLength: 64
     },
-    image: { 
+    endtime: { 
         type: String, 
         required: true 
     }, 
     description: { 
         type: String, 
         required: true, 
-        maxLength: 256
+    },
+    imageData: { 
+        type: String, 
+        required: true, 
     },
 });
 

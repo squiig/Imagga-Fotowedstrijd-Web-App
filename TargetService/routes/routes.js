@@ -8,23 +8,40 @@ const app = express();
 
 //POST targets/upload
 app.post('/upload', async (req, res) => {
-    pool.getConnection()
-      .then(async conn => {
-        const result = await conn.query("INSERT INTO target value (?, ?, ?, ?, ?, ?)", [null, req.body.additionalString.user_id, req.body.additionalString.starttime, req.body.additionalString.endtime, req.body.additionalString.description, req.body.imageData]);
-        conn.end();
+  try {
+    const connection = await pool.getConnection(); // Attempt MariaDB connection
+    const result = await connection.query("INSERT INTO target value (?, ?, ?, ?, ?, ?)", [
+      null,
+      req.body.additionalString.user_id,
+      req.body.additionalString.starttime,
+      req.body.additionalString.endtime,
+      req.body.additionalString.description,
+      req.body.imageData,
+    ]);
+    connection.end();
 
-        return { data: "Written Succesfully", success: true };
-      })
-      .then(response => res.json(JSON.stringify(response)))
-      .catch(err => {
-        console.error("Error receiving data:", err);
-        res.status(500).json({ message: "Error processing request" });
-      });
+    console.log(result);
+    return res.json({ data: "Written to MariaDB Succesfully", success: true });
+  } catch (err) {
+    console.error("Error connecting to MariaDB:", err);
 
+    // Fallback to Mongoose if MariaDB connection fails
+    const newTarget = new Target({
+      user_id: req.body.additionalString.user_id,
+      starttime: req.body.additionalString.starttime,
+      endtime: req.body.additionalString.endtime,
+      description: req.body.additionalString.description,
+      imageData: req.body.imageData,
+    });
+
+    try {
+      await newTarget.save();
+      console.log("Saved data to MongoDB");
+      return res.json({ data: "Written to MongoDB Succesfully (MariaDB failed)", success: true });
+    } catch (mongoErr) {
+      console.error("Error saving data to MongoDB:", mongoErr);
+      res.status(500).json({ message: "Error processing request" });
+    }
+  }
 });
-
-
-
-
-
 module.exports = app;
