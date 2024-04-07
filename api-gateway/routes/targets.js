@@ -1,20 +1,20 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const multer = require('multer');
+
+const app = express();
+const upload = multer(); 
 
 /* GET users listing. */
-router.post('/', async function(req, res) {
-  const imageData = "imagedata"
-  const additionalString = "This is some additional information";
+app.post('/', upload.single('image'), async function(req, res) {
 
-  const dataToSend = {
-    imageData: imageData,
-    additionalString: additionalString
+  let dataToSend = {
+    imageData: req.file.buffer.toString('base64'),
+    additionalString: req.body
   };
 
   const jsonData = JSON.stringify(dataToSend);
 
-
-  const response = await fetch("http://targetservice:" + process.env.PORT + "/target", {
+  const response = await fetch("http://targetservice:" + process.env.PORT + "/upload", {
     method: 'POST', // Specify POST method for sending data
     headers: {
       'Content-Type': 'application/json' // Set content type to JSON
@@ -23,7 +23,7 @@ router.post('/', async function(req, res) {
   });
 
   const result = await response.text();
-  console.log(result);
+  res.json(result);
 });
 
-module.exports = router;
+module.exports = app;
