@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 const mongoUri = process.env.MONGO_URL || 'mongodb://localhost:27017/submissions';
 mongoose.connect(mongoUri);
 require('./models/submission.js')
+require('./models/target.js');
 const router = require('./router.js')
 
 app.use(cors());
