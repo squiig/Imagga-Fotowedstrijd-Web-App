@@ -24,7 +24,7 @@ app.post('/create', async (req, res) => {
   });
   await newTarget.save()
     .then(savedTarget => {
-      pub.publishDirectExchange({ 'target': savedTarget, 'file': req.body.file, 'id': savedTarget._id }, "direct_target", "create")
+      publisher.publishDirectExchange({ 'target': savedTarget, 'id': savedTarget._id }, "direct_target", "create")
       res.status(201);
       res.json(savedTarget);
     })
