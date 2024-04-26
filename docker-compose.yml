@@ -25,6 +25,8 @@ services:
       dockerfile: Dockerfile
     environment:
       MONGO_URL: mongodb://targetdb:27017/targets
+      RABBITMQ_URL: amqp://user:secret@rabbitmq
+      RABBITMQ_PORT: 5672
       
 
   targetdb:
@@ -66,11 +68,16 @@ services:
     container_name: rabbitmq
     image: rabbitmq:3-management
     restart: always
+    expose:
+      - 5672
     ports:
       - "15672:15672"
       - "5672:5672"
     volumes:
       - rabbitmq:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: secret
         
 
 volumes:

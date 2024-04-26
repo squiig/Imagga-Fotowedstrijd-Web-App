@@ -13,7 +13,7 @@ mongoose.connect(mongoUri)
 
 
 // Define your POST request handler for new data
-app.post('/create', async (req, res) => {
+app.post('/upload', async (req, res) => {
   let newTarget = new Target({
     user_id: req.body.additionalString.user_id,
     uId: req.body.additionalString.uId,
