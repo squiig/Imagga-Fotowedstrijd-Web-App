@@ -66,28 +66,14 @@ services:
     container_name: rabbitmq
     image: rabbitmq:3-management
     restart: always
+    ports:
+      - "15672:15672"
+      - "5672:5672"
     volumes:
       - rabbitmq:/var/lib/rabbitmq
-          
-  maindb:
-    container_name: maindb
-    build:
-      context: Maindb
-      dockerfile: Dockerfile
-    environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: photo_prestiges
-      MYSQL_USER: user
-      MYSQL_PASSWORD: password
-    volumes:
-      - data:/var/lib/mysql
-    ports:
-      - "3306:3306"
-    depends_on:
-      - rabbitmq
+        
 
 volumes:
-  data:
   submissiondb:
   targetdb:
   rabbitmq:
