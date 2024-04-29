@@ -28,8 +28,7 @@ async function addSubmission(req, res) {
 			targetId: submission.targetId,
 			entryImage: submission.image
 		},
-		method: "POST",
-		mode: "same-origin"
+		method: "POST"
 	}).then(similarityResponse => {
 		submission.score = similarityResponse.score;
 		submission.save().then(savedSubmission => {
