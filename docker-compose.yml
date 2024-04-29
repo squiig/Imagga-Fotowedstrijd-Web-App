@@ -31,7 +31,7 @@ services:
     expose:
       - 27017
     volumes:
-      - targetdb:/data/db  
+      - targetdb:/data/db
 
   submissionservice:
     container_name: submissionservice
@@ -49,6 +49,8 @@ services:
       - 3000
     depends_on:
       - submissiondb
+    ports:
+      - "3001:3000" # Weghalen na testen
 
   submissiondb:
     container_name: submissiondb
@@ -58,7 +60,7 @@ services:
       - 27017
     volumes:
       - submissiondb:/data/db
-          
+
   maindb:
     container_name: maindb
     image: mariadb
