@@ -8,6 +8,17 @@ const multer = require('multer');
 const upload = multer();
 const FormData = require('form-data');
 
+/*
+	Expected body:
+	{
+		file: {
+			originalname: String
+		},
+		user: {
+			email: String
+		}
+	}
+*/
 async function addSubmission(req, res) {
 	const submission = new Submission({ targetId: req.params.targetId, image: req.body.file.originalname, createdByUser: req.body.user.email });
 	let isSavedSuccesfully = false;
@@ -65,12 +76,8 @@ async function deleteSubmission(req, res) {
 		});
 }
 
-function targetEqualsEntryImage(targetBase64, entryBase64) {
-	return (targetBase64 === entryBase64);
-}
-
 /*
-	Verwachte body:
+	Expected body:
 	{
 		targetId: Number,
 		entryImage: String
@@ -84,7 +91,7 @@ router.post('/similarity', async (req, res) => {
 		res.json({ service: 'SubmissionService', validationError: `Target with id:${req.body.targetId} could not be found.` })
 		return;
 	}
-	if (targetEqualsEntryImage(target.imageBase64, req.body.entryImage)) {
+	if (target.imageBase64 === req.body.entryImage) {
 		res.json({ service: 'SubmissionService', validationError: `Target image cannot be exactly the same as entry image.` })
 		return;
 	}
@@ -110,11 +117,11 @@ router.post('/similarity', async (req, res) => {
 			res.json({ score: score });
 		})
 		.catch((error) => {
-			res.json({ service: 'SubmissionService', error: 'Something went wrong, please try again.' })
+			res.json({ service: 'SubmissionService', error: error })
 		});
 })
 
-router.route('/targets/:targetId/submissions/:submissionId').delete(deleteSubmission)
+router.route('/targets/:targetId/submissions/:submissionId').delete(deleteSubmission);
 router.route('/targets/:targetId/submissions').post(upload.single('image'), addSubmission);
 
 module.exports = router;
