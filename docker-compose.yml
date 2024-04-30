@@ -18,7 +18,7 @@ services:
       context: read-service
       dockerfile: Dockerfile
     environment:
-      PORT: 3001
+      PORT: 3000
       MONGO_URL: mongodb://submissiondb:27017/submissions
       RABBITMQ_URL: amqp://user:secret@rabbitmq
       RABBITMQ_PORT: 5672
