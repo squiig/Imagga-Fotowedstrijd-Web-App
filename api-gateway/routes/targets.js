@@ -14,7 +14,7 @@ app.post('/', upload.single('image'), async function(req, res) {
 
   const jsonData = JSON.stringify(dataToSend);
   
-
+  console.log("target route called");
   const response = await fetch("http://targetservice:" + process.env.PORT + "/upload", {
     method: 'POST', // Specify POST method for sending data
     headers: {
