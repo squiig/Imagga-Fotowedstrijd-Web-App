@@ -18,10 +18,14 @@ services:
       context: read-service
       dockerfile: Dockerfile
     environment:
-      PORT: 3000
+      PORT: 3001
       MONGO_URL: mongodb://submissiondb:27017/submissions
       RABBITMQ_URL: amqp://user:secret@rabbitmq
       RABBITMQ_PORT: 5672
+    depends_on:
+      - readservicedb
+      - apigateway
+      - rabbitmq
 
   readservicedb:
     container_name: readservicedb
@@ -103,4 +107,5 @@ services:
 volumes:
   submissiondb:
   targetdb:
+  readservicedb:
   rabbitmq:
