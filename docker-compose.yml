@@ -27,6 +27,7 @@ services:
       MONGO_URL: mongodb://targetdb:27017/targets
       RABBITMQ_URL: amqp://user:secret@rabbitmq
       RABBITMQ_PORT: 5672
+      PORT: 3000
       
 
   targetdb:
