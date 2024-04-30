@@ -12,6 +12,26 @@ services:
     depends_on:
       - userservice
 
+  readservice:
+    container_name: readservice
+    build:
+      context: read-service
+      dockerfile: Dockerfile
+    environment:
+      PORT: 3000
+      MONGO_URL: mongodb://submissiondb:27017/submissions
+      RABBITMQ_URL: amqp://user:secret@rabbitmq
+      RABBITMQ_PORT: 5672
+
+  readservicedb:
+    container_name: readservicedb
+    image: mongo:latest
+    restart: always
+    expose:
+      - 27017
+    volumes:
+      - readservicedb:/data/db
+
   userservice:
     container_name: userservice
     build:
