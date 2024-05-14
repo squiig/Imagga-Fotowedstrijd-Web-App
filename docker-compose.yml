@@ -1,5 +1,26 @@
 version: "3.9"
 services:
+
+  rabbitmq:
+    container_name: rabbitmq
+    image: rabbitmq:3-management
+    restart: on-failure:3
+    expose:
+      - 5672
+    ports:
+      - "15672:15672"
+      - "5672:5672"
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: secret
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 30s
+      retries: 3
+
   apigateway:
     container_name: apigateway
     build:
@@ -41,21 +62,30 @@ services:
     build:
       context: UserService
       dockerfile: Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
 
   targetservice:
     container_name: targetservice
     build:
-      context: TargetService
+      context: target-service
       dockerfile: Dockerfile
     environment:
       MONGO_URL: mongodb://targetdb:27017/targets
       RABBITMQ_URL: amqp://user:secret@rabbitmq
       RABBITMQ_PORT: 5672
+      PORT: 3000
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      targetdb:
+        condition: service_started
 
   targetdb:
     container_name: targetdb
     image: mongo:latest
-    restart: always
+    restart: on-failure:3
     expose:
       - 27017
     volumes:
@@ -76,33 +106,21 @@ services:
     expose:
       - 3000
     depends_on:
-      - submissiondb
+      submissiondb:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     ports:
       - "3001:3000" # Weghalen na testen
 
   submissiondb:
     container_name: submissiondb
     image: mongo:latest
-    restart: always
+    restart: on-failure:3
     expose:
       - 27017
     volumes:
       - submissiondb:/data/db
-
-  rabbitmq:
-    container_name: rabbitmq
-    image: rabbitmq:3-management
-    restart: always
-    expose:
-      - 5672
-    ports:
-      - "15672:15672"
-      - "5672:5672"
-    volumes:
-      - rabbitmq:/var/lib/rabbitmq
-    environment:
-      RABBITMQ_DEFAULT_USER: user
-      RABBITMQ_DEFAULT_PASS: secret
 
 volumes:
   submissiondb:
