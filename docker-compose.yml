@@ -44,9 +44,10 @@ services:
       RABBITMQ_URL: amqp://user:secret@rabbitmq
       RABBITMQ_PORT: 5672
     depends_on:
-      - readservicedb
-      - apigateway
-      - rabbitmq
+      readservicedb:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
 
   readservicedb:
     container_name: readservicedb
