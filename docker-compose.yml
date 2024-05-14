@@ -27,11 +27,11 @@ services:
   targetdb:
     container_name: targetdb
     image: mongo:latest
-    restart: always
+    restart: on-failure:3
     expose:
       - 27017
     volumes:
-      - targetdb:/data/db  
+      - targetdb:/data/db
 
   submissionservice:
     container_name: submissionservice
@@ -53,12 +53,12 @@ services:
   submissiondb:
     container_name: submissiondb
     image: mongo:latest
-    restart: always
+    restart: on-failure:3
     expose:
       - 27017
     volumes:
       - submissiondb:/data/db
-          
+
   maindb:
     container_name: maindb
     image: mariadb
