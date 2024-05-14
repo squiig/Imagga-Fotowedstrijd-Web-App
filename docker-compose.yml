@@ -27,7 +27,7 @@ services:
   targetdb:
     container_name: targetdb
     image: mongo:latest
-    restart: always
+    restart: on-failure:3
     expose:
       - 27017
     volumes:
@@ -55,7 +55,7 @@ services:
   submissiondb:
     container_name: submissiondb
     image: mongo:latest
-    restart: always
+    restart: on-failure:3
     expose:
       - 27017
     volumes:
