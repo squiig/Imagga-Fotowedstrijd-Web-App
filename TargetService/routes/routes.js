@@ -1,30 +1,39 @@
-var express = require('express');
-const mongoose = require('mongoose')
-const Target = mongoose.model('Target')
-const mariadb = require('mariadb');
-const pool = mariadb.createPool({host: 'maindb', port: 3306, user: 'user', password: 'password', database: 'photo_prestiges'});
+const express = require('express');
+const mongoose = require('mongoose');
+const Target = require('../models/target'); // Import model within the handler
+const publisher = require('../mqtt/publisher');
 
 const app = express();
 
-//POST targets/upload
-app.post('/upload', async (req, res) => {
-    pool.getConnection()
-      .then(async conn => {
-        const result = await conn.query("INSERT INTO target value (?, ?, ?, ?, ?, ?)", [null, req.body.additionalString.user_id, req.body.additionalString.starttime, req.body.additionalString.endtime, req.body.additionalString.description, req.body.imageData]);
-        conn.end();
+// Connect to MongoDB (replace with your connection string)
+const mongoUri = process.env.MONGO_URL || 'mongodb://targetdb:27017/targets';
+mongoose.connect(mongoUri)
+  .then(() => console.log("Connected to MongoDB"))
+  .catch((err) => console.error("Error connecting to MongoDB:", err));
 
-        return { data: "Written Succesfully", success: true };
-      })
-      .then(response => res.json(JSON.stringify(response)))
-      .catch(err => {
-        console.error("Error receiving data:", err);
-        res.status(500).json({ message: "Error processing request" });
-      });
+
+// Define your POST request handler for new data
+app.post('/upload', async (req, res) => {
+  let newTarget = new Target({
+    user_id: req.body.additionalString.user_id,
+    uId: req.body.additionalString.uId,
+    starttime: req.body.additionalString.starttime,
+    endtime: req.body.additionalString.endtime,
+    description: req.body.additionalString.description,
+    imageData: req.body.imageData,
+  });
+  await newTarget.save()
+    .then(savedTarget => {
+      publisher.publishDirectExchange({ 'target': savedTarget, 'id': savedTarget._id }, "direct_target", "create")
+      res.status(201);
+      res.json(savedTarget);
+    })
+    .catch(err => {
+      console.log(err);
+      res.status(400);
+      res.send("Saving target failed.")
+    });
 
 });
-
-
-
-
 
 module.exports = app;
