@@ -1,23 +1,29 @@
 var express = require('express');
 const mongoose = require('mongoose')
-const mariadb = require('mariadb');
-const pool = mariadb.createPool({host: 'maindb', port: 3306, user: 'user', password: 'password', database: 'photo_prestiges'});
-
 const app = express();
 
 //POST targets/upload
 app.post('/create', async (req, res) => {
-    pool.getConnection()
-      .then(async conn => {
-        const result = await conn.query("INSERT INTO user value (?, ?, ?, ?)", [null, req.body.name, req.body.email, req.body.password]);
-        conn.end();
-
-        return { data: "Written Succesfully", success: true };
-      })
-      .then(response => res.json(JSON.stringify(response)))
-      .catch(err => {
-        console.error("Error receiving data:", err);
-        res.status(500).json({ message: "Error processing request" });
+    var target = new Target(
+      { 
+          id: req.body.body.id, 
+          uId: req.body.body.uId, 
+          startTime: req.body.body.startTime, 
+          endTime: req.body.body.endTime, 
+          description: req.body.body.description, 
+          image: req.body.file.originalname
+      });
+  await target
+  .save()
+  .then(savedTarget => {
+          pub.publishDirectExchange({ 'target': savedTarget, 'file': req.body.file, 'id': savedTarget._id }, "direct_target", "create")
+    res.status(201);
+    res.json(savedTarget);
+  })
+  .catch(err => {
+          console.log(err); 
+          res.status(400);
+          res.send("Saving target failed.")
       });
 
 });
