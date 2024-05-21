@@ -1,7 +1,6 @@
 const express = require('express');
 const app = express();
 const cors = require("cors");
-const bodyParser = require('body-parser');
 const multer = require('multer');
 const upload = multer();
 const port = process.env.PORT || 3000;
@@ -17,7 +16,9 @@ app.use(cors());
 app.use(express.json());
 
 // for parsing application/json
-app.use(bodyParser.json({ limit: "50mb" }));
+// app.use(bodyParser.json({ limit: "50mb" }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 app.use(upload.array());
 app.use(express.static('public'));

@@ -13,12 +13,15 @@ router.post('/:targetId', upload.single('image'), async (req, res, next) => {
 
   await fetch(submissionServiceUrl + uri, {
     method: 'POST',
-    body: {
-      image: req.image,
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      image: req.file.buffer.toString('base64'),
       user: {
-        email: req.email
+        email: req.body.email
       }
-    }
+    })
   }).then(submissionResponse => {
     console.log(submissionResponse);
     res.send(submissionResponse);
