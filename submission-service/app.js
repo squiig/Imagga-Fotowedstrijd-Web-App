@@ -13,12 +13,12 @@ const submissionRouter = require('./submissionRouter.js');
 const similarityRouter = require('./similarityRouter.js');
 
 app.use(cors());
-app.use(express.json());
 
 // for parsing application/json
 // app.use(bodyParser.json({ limit: "50mb" }));
 app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+
+app.use(express.json());
 
 app.use(upload.array());
 app.use(express.static('public'));

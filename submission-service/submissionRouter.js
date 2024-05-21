@@ -43,8 +43,6 @@ async function saveSubmissionModel(submission) {
   }
 */
 async function createSubmission(req, res) {
-  console.log("SUBMISSION BODY: " + req.body);
-
   const submission = new Submission({
     targetId: req.params.targetId,
     image: req.body.image,
