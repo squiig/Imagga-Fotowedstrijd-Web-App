@@ -1,6 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const Target = require('../models/target'); // Import model within the handler
+const Target = mongoose.model('Target')
 const publisher = require('../mqtt/publisher');
 
 const app = express();

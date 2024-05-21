@@ -1,24 +1,32 @@
 var express = require('express');
 const mongoose = require('mongoose')
 const app = express();
+const User = require('../models/user'); // Import model within the handler
+const publisher = require('../mqtt/publisher');
+
+
+
+// Connect to MongoDB (replace with your connection string)
+const mongoUri = process.env.MONGO_URL || 'mongodb://userdb:27017/users';
+mongoose.connect(mongoUri)
+  .then(() => console.log("Connected to MongoDB"))
+  .catch((err) => console.error("Error connecting to MongoDB:", err));
+
 
 //POST targets/upload
 app.post('/create', async (req, res) => {
-    var target = new Target(
+    var user = new User(
       { 
-          id: req.body.body.id, 
-          uId: req.body.body.uId, 
-          startTime: req.body.body.startTime, 
-          endTime: req.body.body.endTime, 
-          description: req.body.body.description, 
-          image: req.body.file.originalname
+          id: req.body.id, 
+          email: req.body.email, 
+          password: req.body.password
       });
-  await target
+  await user
   .save()
-  .then(savedTarget => {
-          pub.publishDirectExchange({ 'target': savedTarget, 'file': req.body.file, 'id': savedTarget._id }, "direct_target", "create")
+  .then(savedUser => {
+        publisher.publishDirectExchange({ 'user': savedUser, 'file': req.body.file, 'id': savedUser._id }, "direct_user", "create")
     res.status(201);
-    res.json(savedTarget);
+    res.json(savedUser);
   })
   .catch(err => {
           console.log(err); 

@@ -63,9 +63,25 @@ services:
     build:
       context: UserService
       dockerfile: Dockerfile
+    environment:
+      MONGO_URL: mongodb://userdb:27017/users
+      RABBITMQ_URL: amqp://user:secret@rabbitmq
+      RABBITMQ_PORT: 5672
+      PORT: 3000
     depends_on:
       rabbitmq:
         condition: service_healthy
+      userdb:
+        condition: service_started
+
+  userdb:
+    container_name: userdb
+    image: mongo:latest
+    restart: on-failure:3
+    expose:
+      - 27017
+    volumes:
+      - userdb:/data/db
 
   targetservice:
     container_name: targetservice
@@ -127,4 +143,5 @@ volumes:
   submissiondb:
   targetdb:
   readservicedb:
+  userdb:
   rabbitmq:
