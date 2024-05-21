@@ -45,7 +45,7 @@ async function saveSubmissionModel(submission) {
 async function createSubmission(req, res) {
   const submission = new Submission({
     targetId: req.params.targetId,
-    image: req.body.file.originalname,
+    image: req.body.image,
     createdByUser: req.body.user.email
   });
 
