@@ -9,7 +9,7 @@ router.post('/:targetId', upload.single('image'), async (req, res, next) => {
   if (!req.body)
     return res.send('Cannot POST empty body');
 
-  const uri = `/targets/${req.targetId}/submissions`;
+  const uri = `/targets/${req.targetId}/submissions`; // this reading of targetId doesn't seem to work
 
   await fetch(submissionServiceUrl + uri, {
     method: 'POST',
@@ -22,12 +22,14 @@ router.post('/:targetId', upload.single('image'), async (req, res, next) => {
         email: req.body.email
       }
     })
-  }).then(submissionResponse => {
-    console.log(submissionResponse);
-    res.send(submissionResponse);
-  }).catch(err => {
-    return res.status(500).send(`Could not submit image for target id ${req.targetId}. Error: ${err}`)
-  });
+  })
+    .then(submissionResponse => submissionResponse.text())
+    .then(msg => {
+      console.log(msg);
+      res.send(msg);
+    }).catch(err => {
+      return res.status(500).send(`Could not submit image for target id ${req.targetId}. Error: ${err}`)
+    });
 });
 
 module.exports = router;

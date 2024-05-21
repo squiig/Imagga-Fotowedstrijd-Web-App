@@ -4,9 +4,10 @@ const Submission = mongoose.model('Submission');
 const router = express.Router();
 const multer = require('multer');
 const upload = multer();
+const submissionServiceUrl = `http://submissionservice:${process.env.PORT}`;
 
 async function addSimilarityScore(submission) {
-  return await fetch(new Request("/similarity"), {
+  return await fetch(submissionServiceUrl + "/similarity", {
     body: {
       targetId: submission.targetId,
       entryImage: submission.image
@@ -15,6 +16,7 @@ async function addSimilarityScore(submission) {
   }).then(similarityResponse => {
     submission.score = similarityResponse.score;
     console.log("Retrieved similarity score for submission.");
+    return similarityResponse;
   }).catch(err => {
     console.error(err);
     throw err;
@@ -22,7 +24,7 @@ async function addSimilarityScore(submission) {
 }
 
 async function saveSubmissionModel(submission) {
-  return await submission.save()
+  await submission.save()
     .then(savedSubmission => {
       const savedSuccessfully = (savedSubmission == submission);
       if (savedSuccessfully) console.log("Submission saved successfully.");
@@ -49,11 +51,22 @@ async function createSubmission(req, res) {
     createdByUser: req.body.user.email
   });
 
-  await addSimilarityScore(req, res, submission)
-    .then(similarityResponse =>
-      (similarityResponse.ok) ? saveSubmissionModel(req, res, submission)
-        : res.status(500).send("Error 500: Similarity request failed!"))
-    .then(saveResponse => res.status(200).send("Submission saved as expected."))
+  await addSimilarityScore(submission)
+    .then(similarityResponse => {
+      if (!similarityResponse.ok) {
+        res.status(500).send("Error 500: Similarity request failed!");
+        return;
+      }
+
+      try {
+        saveSubmissionModel(submission);
+      }
+      catch (err) {
+        res.status(500).send("Submission save failed!");
+        return;
+      }
+      res.status(200).send("Submission saved as expected.");
+    })
     .catch(err => res.status(500).send("Error: " + err));
 }
 
