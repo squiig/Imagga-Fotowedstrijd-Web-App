@@ -63,9 +63,25 @@ services:
     build:
       context: UserService
       dockerfile: Dockerfile
+    environment:
+      MONGO_URL: mongodb://userdb:27017/users
+      RABBITMQ_URL: amqp://user:secret@rabbitmq
+      RABBITMQ_PORT: 5672
+      PORT: 3000
     depends_on:
       rabbitmq:
         condition: service_healthy
+      userdb:
+        condition: service_started
+
+  userdb:
+    container_name: userdb
+    image: mongo:latest
+    restart: on-failure:3
+    expose:
+      - 27017
+    volumes:
+      - userdb:/data/db
 
   targetservice:
     container_name: targetservice
@@ -104,15 +120,13 @@ services:
       IMAGGA_SECRET: 50efd82a9159186872cabdc2ef51e435
       IMAGGA_ENDPOINT: https://api.imagga.com
       IMAGGA_AUTH: YWNjX2Q3ODgyZDQ2ZDViN2RiYjo1MGVmZDgyYTkxNTkxODY4NzJjYWJkYzJlZjUxZTQzNQ==
-    expose:
-      - 3000
     depends_on:
       submissiondb:
         condition: service_started
       rabbitmq:
         condition: service_healthy
-    ports:
-      - "3001:3000" # Weghalen na testen
+    # ports:
+    #   - "3001:3000" # Weghalen na testen
 
   submissiondb:
     container_name: submissiondb
@@ -127,4 +141,5 @@ volumes:
   submissiondb:
   targetdb:
   readservicedb:
+  userdb:
   rabbitmq:

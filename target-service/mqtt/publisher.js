@@ -21,7 +21,6 @@ const publishDirectExchange = (message, exchange, routingKey) => {
 
     setTimeout(function() {
         connection.close();
-        process.exit(0);
     }, 500);
     });
   }
