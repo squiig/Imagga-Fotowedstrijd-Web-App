@@ -3,8 +3,10 @@ var router = express.Router();
 const Target = require('../models/target');
 
 /* GET targets listing. */
-router.get('/', function (req, res, next) {
-  res.send('list of targets');
+router.get('/', async function (req, res) {
+  let targets = await Target.find({})
+
+  res.json(targets)
 });
 
 /* GET targets listing. */
