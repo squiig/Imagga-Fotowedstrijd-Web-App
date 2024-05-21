@@ -22,4 +22,21 @@ app.get('/targets/:targetId', async function (req, res) {
   // res.send(result);
 });
 
+app.get('/targets', async function (req, res) {
+
+  await fetch("http://readservice:" + process.env.PORT + "/targets", {
+    method: 'GET'
+  }).then(result => {
+    console.log("result: " + result.body);
+    return result.json();
+  }).then(json => {
+    console.log(json);
+    res.status(200).send(json);
+  }).catch(err => {
+    console.error(err);
+    res.status(500).send(err);
+  });
+
+});
+
 module.exports = app;
