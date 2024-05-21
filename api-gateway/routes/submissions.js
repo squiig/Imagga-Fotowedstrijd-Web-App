@@ -1,10 +1,30 @@
 var express = require('express');
 var router = express.Router();
+var multer = require('multer');
+var upload = multer();
+const submissionServiceUrl = `http://submissionservice:${process.env.PORT}`;
 
-/* GET users listing. */
-router.get('/', function(req, res, next) {
-  res.send('respond with a resource');
+/* POST new submission. */
+router.post('/:targetId', upload.single('image'), async (req, res, next) => {
+  if (!req.body)
+    return res.send('Cannot POST empty body');
+
+  const uri = `/targets/${req.targetId}/submissions`;
+
+  await fetch(submissionServiceUrl + uri, {
+    method: 'POST',
+    body: {
+      image: req.image,
+      user: {
+        email: req.email
+      }
+    }
+  }).then(submissionResponse => {
+    console.log(submissionResponse);
+    res.send(submissionResponse);
+  }).catch(err => {
+    return res.status(500).send(`Could not submit image for target id ${req.targetId}. Error: ${err}`)
+  });
 });
-
 
 module.exports = router;

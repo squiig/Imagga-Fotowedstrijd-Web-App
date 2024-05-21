@@ -104,15 +104,13 @@ services:
       IMAGGA_SECRET: 50efd82a9159186872cabdc2ef51e435
       IMAGGA_ENDPOINT: https://api.imagga.com
       IMAGGA_AUTH: YWNjX2Q3ODgyZDQ2ZDViN2RiYjo1MGVmZDgyYTkxNTkxODY4NzJjYWJkYzJlZjUxZTQzNQ==
-    expose:
-      - 3000
     depends_on:
       submissiondb:
         condition: service_started
       rabbitmq:
         condition: service_healthy
-    ports:
-      - "3001:3000" # Weghalen na testen
+    # ports:
+    #   - "3001:3000" # Weghalen na testen
 
   submissiondb:
     container_name: submissiondb
