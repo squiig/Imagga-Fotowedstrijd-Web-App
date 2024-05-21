@@ -6,7 +6,7 @@ const multer = require('multer');
 const upload = multer();
 
 async function addSimilarityScore(submission) {
-  return await fetch("/similarity", {
+  return await fetch(new Request("/similarity"), {
     body: {
       targetId: submission.targetId,
       entryImage: submission.image
