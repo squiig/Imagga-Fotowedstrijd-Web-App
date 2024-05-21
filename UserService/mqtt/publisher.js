@@ -2,7 +2,7 @@ const amqp = require('amqplib/callback_api');
 
 const publishDirectExchange = (message, exchange, routingKey) => {
     
-    amqp.connect(`amqp://${process.env.RABBITMQ || 'rabbitmq'}${process.env.RMQPORT || '5672'}`, function(error0, connection) {
+    amqp.connect(`${process.env.RABBITMQ_URL || 'amqp://localhost'}:${process.env.MQTTPORT || '5672'}`, function(error0, connection) {
     if (error0) {
         throw error0;
     }
@@ -15,13 +15,12 @@ const publishDirectExchange = (message, exchange, routingKey) => {
           durable: false
         });
 
-        channel.publish(exchange, routingKey, Buffer.from(message));
+        channel.publish(exchange, routingKey, Buffer.from(JSON.stringify(message)));
         console.log(" [x] Sent %s with key:" , message, routingKey);
     });
 
     setTimeout(function() {
         connection.close();
-        process.exit(0);
     }, 500);
     });
   }
