@@ -6,35 +6,6 @@ const multer = require('multer');
 const upload = multer();
 const submissionServiceUrl = `http://submissionservice:${process.env.PORT}`;
 
-async function addSimilarityScore(submission) {
-  return await fetch(submissionServiceUrl + "/similarity", {
-    body: {
-      targetId: submission.targetId,
-      entryImage: submission.image
-    },
-    method: "POST"
-  }).then(similarityResponse => {
-    submission.score = similarityResponse.score;
-    console.log("Retrieved similarity score for submission.");
-    return similarityResponse;
-  }).catch(err => {
-    console.error(err);
-    throw err;
-  });
-}
-
-async function saveSubmissionModel(submission) {
-  await submission.save()
-    .then(savedSubmission => {
-      const savedSuccessfully = (savedSubmission == submission);
-      if (savedSuccessfully) console.log("Submission saved successfully.");
-      else throw Error("Submission saved, but in an unexpected way: " + savedSubmission);
-    }).catch(err => {
-      console.error(err);
-      throw err;
-    });
-}
-
 /*
   Expected body:
   {
@@ -44,31 +15,50 @@ async function saveSubmissionModel(submission) {
     }
   }
 */
-async function createSubmission(req, res) {
+
+router.route('/targets/:targetId/submissions').post(upload.single('image'), async (req, res, next) => {
   const submission = new Submission({
     targetId: req.params.targetId,
     image: req.body.image,
     createdByUser: req.body.user.email
   });
 
-  await addSimilarityScore(submission)
-    .then(similarityResponse => {
-      if (!similarityResponse.ok) {
-        res.status(500).send("Error 500: Similarity request failed!");
-        return;
-      }
+  await fetch(submissionServiceUrl + "/similarity", {
+    body: {
+      targetId: submission.targetId,
+      entryImage: submission.image
+    },
+    method: "POST"
+  }).then(similarityResponse => {
+    if (!similarityResponse.ok || !similarityResponse.body.score) {
+      res.status(500).send(`Similarity request FAILED with status ${similarityResponse.status} ${similarityResponse.statusText}!`);
+      return;
+    }
+    
+    submission.score = similarityResponse.body.score;
+    console.log("Retrieved similarity score for submission.");
 
-      try {
-        saveSubmissionModel(submission);
-      }
-      catch (err) {
-        res.status(500).send("Submission save failed!");
-        return;
-      }
-      res.status(200).send("Submission saved as expected.");
-    })
-    .catch(err => res.status(500).send("Error: " + err));
-}
+  }).catch(err => {
+    const msg = "Similarity fetch FAILED: " + err;
+    console.error(msg);
+    res.status(500).send(msg);
+  });
+
+  await submission.save()
+    .then(savedSubmission => {
+      if (savedSubmission != submission)
+        throw Error("Submission saved, but in an unexpected way: " + savedSubmission);
+      
+      const msg = "Submission saved successfully: " + savedSubmission;
+      console.log(mgs);
+      res.status(200).send(msg);
+
+    }).catch(err => {
+      console.error(err);
+      res.status(500).send("Submission save FAILED!");
+      throw err;
+    });
+});
 
 async function deleteSubmission(req, res) {
   await Submission.findById(req.params.submissionId)
@@ -95,6 +85,5 @@ async function deleteSubmission(req, res) {
 }
 
 router.route('/targets/:targetId/submissions/:submissionId').delete(deleteSubmission);
-router.route('/targets/:targetId/submissions').post(upload.single('image'), createSubmission);
 
 module.exports = router;
