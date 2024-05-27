@@ -2,8 +2,6 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Submission = mongoose.model('Submission');
 const router = express.Router();
-const multer = require('multer');
-const upload = multer();
 const submissionServiceUrl = `http://submissionservice:${process.env.PORT}`;
 
 /*
@@ -16,7 +14,7 @@ const submissionServiceUrl = `http://submissionservice:${process.env.PORT}`;
   }
 */
 
-router.route('/targets/:targetId/submissions').post(upload.single('image'), async (req, res, next) => {
+router.post('/targets/:targetId/submissions', async (req, res, next) => {
   const submission = new Submission({
     targetId: req.params.targetId,
     image: req.body.image,
@@ -30,11 +28,15 @@ router.route('/targets/:targetId/submissions').post(upload.single('image'), asyn
     },
     method: "POST"
   }).then(similarityResponse => {
-    if (!similarityResponse.ok || !similarityResponse.body.score) {
-      res.status(500).send(`Similarity request FAILED with status ${similarityResponse.status} ${similarityResponse.statusText}!`);
+    if (!similarityResponse.body.score) {
+      res.status(500).send(`Did not receive a score from the similarity analysis! Error: ${similarityResponse.body.error}`);
       return;
     }
-    
+    if (!similarityResponse.ok) {
+      res.status(500).send(`Similarity request FAILED with status ${similarityResponse.status} ${similarityResponse.statusText}! Error: ${similarityResponse.body.error}`);
+      return;
+    }
+
     submission.score = similarityResponse.body.score;
     console.log("Retrieved similarity score for submission.");
 
@@ -48,7 +50,7 @@ router.route('/targets/:targetId/submissions').post(upload.single('image'), asyn
     .then(savedSubmission => {
       if (savedSubmission != submission)
         throw Error("Submission saved, but in an unexpected way: " + savedSubmission);
-      
+
       const msg = "Submission saved successfully: " + savedSubmission;
       console.log(mgs);
       res.status(200).send(msg);

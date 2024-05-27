@@ -25,4 +25,8 @@ app.use(express.static('public'));
 
 app.use('/', similarityRouter, submissionRouter);
 
+const callbacks = require('./Utils/subscribeCallback.js');
+const subscriber = require('./mqtt/subscriber');
+subscriber.subscribe('direct_target', 'create', callbacks.createTarget);
+
 module.exports = app;
