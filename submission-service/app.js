@@ -25,8 +25,4 @@ app.use(express.static('public'));
 
 app.use('/', similarityRouter, submissionRouter);
 
-app.listen(port, () => {
-  console.log('Server is up on port ' + port);
-})
-
 module.exports = app;
