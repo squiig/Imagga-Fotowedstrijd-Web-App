@@ -9,7 +9,7 @@ router.post('/:targetId', upload.single('image'), async (req, res, next) => {
   if (!req.body)
     return res.send('Cannot POST empty body');
 
-  const uri = `/targets/${req.targetId}/submissions`; // this reading of targetId doesn't seem to work
+  const uri = `/targets/${req.params.targetId}/submissions`;
 
   await fetch(submissionServiceUrl + uri, {
     method: 'POST',
