@@ -15,6 +15,10 @@ mongoose.connect(mongoUri)
 
 //POST targets/upload
 app.post('/create', async (req, res) => {
+
+  console.log(req.body)
+
+  console.log("create users called for "+ req.body.email + " " + req.body.password )
     var user = new User(
       { 
           id: req.body.id, 
@@ -33,6 +37,32 @@ app.post('/create', async (req, res) => {
           res.status(400);
           res.send("Saving target failed.")
       });
+
+});
+
+app.post('/get', async (req, res) => {
+  console.log(req);
+  var user = await User.findOne({ email: req.body.email})
+  console.log("get users called for "+ req.body.email + " " + req.body.password )
+  if (!user) {
+    console.log("No user found " + req.body.email + " Invalid email or password")
+    res.err("Invalid email or password")
+  }
+  console.log("found user "+ user.email + " " + user.password )
+
+  const isValid = req.body.password == user.password
+	if (!isValid) {
+    console.log("password incorect " + req.body.password + " Invalid email or password")
+	  res.err("Invalid email or password")
+	return
+	}
+
+  res.json(user)
+.catch(err => {
+        console.log(err); 
+        res.status(400);
+        res.send("Fetching user failed")
+    });
 
 });
 

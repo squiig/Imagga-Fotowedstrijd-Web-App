@@ -14,8 +14,9 @@ async function deleteUser(userId) {
 }
 
 async function createTarget(content) {
+    console.log(content)
     if (await Target.countDocuments({ _id: content._id }) == 0)
-        await Target.create(content);
+        await Target.create(content.target);
 }
 
 async function deleteTarget(targetId) {
