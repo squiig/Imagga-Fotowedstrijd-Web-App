@@ -12,10 +12,9 @@ require('./models/target.js');
 const submissionRouter = require('./submissionRouter.js');
 const similarityRouter = require('./similarityRouter.js');
 
-app.use(cors());
+// app.use(cors());
 
 // for parsing application/json
-// app.use(bodyParser.json({ limit: "50mb" }));
 app.use(express.json({ limit: "50mb" }));
 
 app.use(express.json());
@@ -23,7 +22,7 @@ app.use(express.json());
 app.use(upload.array());
 app.use(express.static('public'));
 
-app.use('/', similarityRouter, submissionRouter);
+app.use('/', submissionRouter, similarityRouter);
 
 const callbacks = require('./Utils/subscribeCallback.js');
 const subscriber = require('./mqtt/subscriber');

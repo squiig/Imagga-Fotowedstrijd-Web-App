@@ -8,21 +8,20 @@ router.post('/:targetId', upload.single('image'), async (req, res, next) => {
   const targetId = req.params.targetId;
 
   if (!req.body)
-    return res.send('Cannot POST empty body');
+    return res.status(400).send('Cannot POST empty body');
 
-  const data = {
+  const data = JSON.stringify({
     image: req.file.buffer.toString('base64'),
     user: {
       email: req.body.email
     }
-  };
+  });
 
-  await fetch(`http://submissionservice:${process.env.PORT}/targets/${targetId}/submissions`, {
+  const url = `http://submissionservice:${process.env.PORT}/targets/${targetId}/submissions`;
+
+  await fetch(url, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(data)
+    body: data
   })
     .then(submissionResponse => submissionResponse.text())
     .then(msg => {

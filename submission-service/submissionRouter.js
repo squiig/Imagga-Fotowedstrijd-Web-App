@@ -21,6 +21,9 @@ router.post('/targets/:targetId/submissions', async (req, res, next) => {
     createdByUser: req.body.user.email
   });
 
+  res.status(200).send("HALLO");
+  return;
+
   await fetch(submissionServiceUrl + "/similarity", {
     body: {
       targetId: submission.targetId,
