@@ -18,12 +18,10 @@ mongoose.connect(mongoUri)
 var app = express();
 
 require('./models/target'); 
-require('./models/user'); 
 require('./models/submission'); 
 
 const callbacks = require('./Utils/subscribeCallback')
 const subscriber = require('./mqtt/subscriber')
-subscriber.subscribe('direct_user', 'create', callbacks.createUser)
 subscriber.subscribe('direct_target', 'create', callbacks.createTarget)
 subscriber.subscribe('direct_submission', 'create', callbacks.createTarget)
 

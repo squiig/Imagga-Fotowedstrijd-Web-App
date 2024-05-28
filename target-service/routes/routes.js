@@ -1,9 +1,8 @@
 const express = require('express');
+const router = express.Router();
 const mongoose = require('mongoose');
 const Target = mongoose.model('Target')
 const publisher = require('../mqtt/publisher');
-
-const app = express();
 
 // Connect to MongoDB (replace with your connection string)
 const mongoUri = process.env.MONGO_URL || 'mongodb://targetdb:27017/targets';
@@ -12,11 +11,9 @@ mongoose.connect(mongoUri)
   .catch((err) => console.error("Error connecting to MongoDB:", err));
 
 
-// Define your POST request handler for new data
-app.post('/upload', async (req, res) => {
+router.post('/upload', async (req, res) => {
   let newTarget = new Target({
-    user_id: req.body.additionalString.user_id,
-    uId: req.body.additionalString.uId,
+    user_id: req.body.user,
     starttime: req.body.additionalString.starttime,
     endtime: req.body.additionalString.endtime,
     description: req.body.additionalString.description,
@@ -26,7 +23,7 @@ app.post('/upload', async (req, res) => {
     .then(savedTarget => {
       publisher.publishDirectExchange({ 'target': savedTarget, 'id': savedTarget._id }, "direct_target", "create")
       res.status(201);
-      res.json(savedTarget);
+      res.send("Created target")
     })
     .catch(err => {
       console.log(err);
@@ -36,4 +33,38 @@ app.post('/upload', async (req, res) => {
 
 });
 
-module.exports = app;
+router.get('/get/:id', async (req, res) => {
+  console.log(req.body)
+  let targets = await Target.find({ user_id : req.params.id})
+  res.json(targets)
+});
+
+router.delete('/delete/:id', async (req, res) => {
+
+  let target = await Target.find({ user_id : req.body.uid, _id: req.params.id})
+  if(target == null){
+    res.status(404);
+    res.send("Target not found.");
+    return;
+  }
+
+  (await Target.deleteOne({id: req.body.tid})
+  .then(deletedTarget =>{
+    if(deletedTarget.acknowledged){
+      res.status(204);
+      res.send("Target deleted successfully.");
+    }else{
+      res.status(400);
+      res.send("Deleting target failed.");
+    }
+  })    
+  .catch(err => {
+    console.log(err);
+    res.status(500);
+    res.send("Deleting target failed.")
+  }));
+
+});
+
+
+module.exports = router;

@@ -29,9 +29,10 @@ services:
     ports:
       - "3000:3000"
     environment:
+      MONGO_URL: mongodb://userdb:27017/users
+      RABBITMQ_URL: amqp://user:secret@rabbitmq
+      RABBITMQ_PORT: 5672
       PORT: 3000
-    depends_on:
-      - userservice
 
   readservice:
     container_name: readservice
@@ -57,22 +58,6 @@ services:
       - 27017
     volumes:
       - readservicedb:/data/db
-
-  userservice:
-    container_name: userservice
-    build:
-      context: UserService
-      dockerfile: Dockerfile
-    environment:
-      MONGO_URL: mongodb://userdb:27017/users
-      RABBITMQ_URL: amqp://user:secret@rabbitmq
-      RABBITMQ_PORT: 5672
-      PORT: 3000
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-      userdb:
-        condition: service_started
 
   userdb:
     container_name: userdb
