@@ -21,7 +21,7 @@ router.post('/upload', async (req, res) => {
   });
   await newTarget.save()
     .then(savedTarget => {
-      publisher.publishDirectExchange({ 'target': savedTarget, 'id': savedTarget._id }, "direct_target", "create")
+      publisher.publishDirectExchange({ 'target': savedTarget}, "direct_target", "create")
       res.status(201);
       res.send("Created target")
     })
@@ -51,6 +51,7 @@ router.delete('/delete/:id', async (req, res) => {
   (await Target.deleteOne({id: req.body.tid})
   .then(deletedTarget =>{
     if(deletedTarget.acknowledged){
+      publisher.publishDirectExchange({'id': req.body.tid }, "direct_target", "delete")
       res.status(204);
       res.send("Target deleted successfully.");
     }else{
