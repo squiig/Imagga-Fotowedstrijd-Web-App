@@ -25,7 +25,7 @@ router.post('/', async (req, res) => {
 
   let score;
 
-  console.log(req);
+  console.log(req.body);
 
   try {
     score = await checkSimilarity(submission.targetId, submission.image);

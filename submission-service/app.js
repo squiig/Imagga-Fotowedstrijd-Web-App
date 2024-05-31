@@ -14,6 +14,15 @@ app.use(express.json());
 const submissionRouter = require('./routes/submissionRouter.js');
 const similarityRouter = require('./routes/similarityRouter.js');
 
+
+require('./models/target');
+require('./models/submission');
+const callbacks = require('./mqtt/subscribeCallback')
+const subscriber = require('./mqtt/subscriber')
+
+subscriber.subscribe('direct_target', 'create', callbacks.createTarget)
+subscriber.subscribe('direct_target', 'delete', callbacks.deleteTarget)
+
 app.use('/', submissionRouter);
 app.use('/similarity', similarityRouter);
 

@@ -1,8 +1,7 @@
 const express = require('express');
+const router = express.Router();
 
-const app = express();
-
-app.get('/active', async function (req, res) {
+router.get('/active', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/active", {
     method: 'GET'
   }).then(result => {
@@ -18,4 +17,4 @@ app.get('/active', async function (req, res) {
 
 });
 
-module.exports = app;
+module.exports = router;

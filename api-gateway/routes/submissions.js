@@ -1,27 +1,32 @@
-var express = require('express');
-var router = express.Router();
-var multer = require('multer');
-var upload = multer();
+const express = require('express');
+const multer = require('multer');
+const router = express.Router();
+const upload = multer(); 
 
 /* POST new submission. */
-router.post('/', upload.single('image'), async (req, res) => {
-  const targetId = req.body.targetId;
+router.post('/', upload.single('image'), async function(req, res) {
 
   if (!req.body)
     return res.status(400).send('Cannot POST empty body');
 
-  console.log('req body: ' + req.body);
+  if (!req.file)
+  return res.status(400).send('No File found');
 
-  const data = JSON.stringify({
-    targetId: targetId,
+  let dataToSend = {
     image: req.file.buffer.toString('base64'),
+    targetId: req.body.targetId,
     userId: req.body.email
-  });
+  };
+
+  const jsonData = JSON.stringify(dataToSend);
 
   const url = `http://submissionservice:${process.env.PORT}/`;
   await fetch(url, {
     method: 'POST',
-    body: data
+    headers: {
+      'Content-Type': 'application/json' 
+    },
+    body: jsonData
   })
     .then(submissionResponse => submissionResponse.text())
     .then(msg => {
@@ -32,28 +37,6 @@ router.post('/', upload.single('image'), async (req, res) => {
       console.error(msg);
       res.status(500).json({ message: msg, error: err });
     });
-});
-
-app.post('/', upload.single('image'), async function (req, res) {
-
-  let dataToSend = {
-    imageData: req.file.buffer.toString('base64'),
-    additionalString: req.body
-  };
-
-  const jsonData = JSON.stringify(dataToSend);
-
-  console.log("target route called");
-  const response = await fetch("http://targetservice:" + process.env.PORT + "/upload", {
-    method: 'POST', // Specify POST method for sending data
-    headers: {
-      'Content-Type': 'application/json' // Set content type to JSON
-    },
-    body: jsonData
-  });
-
-  const result = await response.text();
-  res.json(result);
 });
 
 module.exports = router;

@@ -5,6 +5,14 @@ const upload = multer();
 
 
 router.post('/', upload.single('image'), async function(req, res) {
+
+
+  if (!req.body)
+  return res.status(400).send('Cannot POST empty body');
+
+  if (!req.file)
+    return res.status(400).send('No File found');
+
   let dataToSend = {
     imageData: req.file.buffer.toString('base64'),
     additionalString: req.body,
