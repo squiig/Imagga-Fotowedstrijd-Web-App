@@ -30,8 +30,6 @@ services:
       - "3000:3000"
     environment:
       MONGO_URL: mongodb://userdb:27017/users
-      RABBITMQ_URL: amqp://user:secret@rabbitmq
-      RABBITMQ_PORT: 5672
       PORT: 3000
 
   readservice:

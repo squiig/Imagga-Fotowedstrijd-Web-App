@@ -10,7 +10,7 @@ async function createTarget(content) {
 }
 
 async function deleteTarget(targetId) {
-    await Target.deleteOne({id: targetId})
+    await Target.deleteOne({ id: targetId })
 }
 
 async function createSubmission(content) {

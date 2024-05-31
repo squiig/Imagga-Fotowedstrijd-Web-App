@@ -2,9 +2,7 @@ const express = require('express');
 
 const app = express();
 
-/* Post target */
 app.get('/active', async function (req, res) {
-
   await fetch("http://readservice:" + process.env.PORT + "/targets/active", {
     method: 'GET'
   }).then(result => {

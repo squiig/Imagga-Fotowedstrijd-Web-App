@@ -21,7 +21,7 @@ router.post('/upload', async (req, res) => {
   });
   await newTarget.save()
     .then(savedTarget => {
-      publisher.publishDirectExchange({ 'target': savedTarget}, "direct_target", "create")
+      publisher.publishDirectExchange({ 'target': savedTarget }, "direct_target", "create")
       res.status(201);
       res.send("Created target")
     })
@@ -35,35 +35,35 @@ router.post('/upload', async (req, res) => {
 
 router.get('/get/:id', async (req, res) => {
   console.log(req.body)
-  let targets = await Target.find({ user_id : req.params.id})
+  let targets = await Target.find({ user_id: req.params.id })
   res.json(targets)
 });
 
 router.delete('/delete/:id', async (req, res) => {
 
-  let target = await Target.find({ user_id : req.body.uid, _id: req.params.id})
-  if(target == null){
+  let target = await Target.find({ user_id: req.body.uid, _id: req.params.id })
+  if (target == null) {
     res.status(404);
     res.send("Target not found.");
     return;
   }
 
-  (await Target.deleteOne({id: req.body.tid})
-  .then(deletedTarget =>{
-    if(deletedTarget.acknowledged){
-      publisher.publishDirectExchange({'id': req.body.tid }, "direct_target", "delete")
-      res.status(204);
-      res.send("Target deleted successfully.");
-    }else{
-      res.status(400);
-      res.send("Deleting target failed.");
-    }
-  })    
-  .catch(err => {
-    console.log(err);
-    res.status(500);
-    res.send("Deleting target failed.")
-  }));
+  (await Target.deleteOne({ id: req.body.tid })
+    .then(deletedTarget => {
+      if (deletedTarget.acknowledged) {
+        publisher.publishDirectExchange({ 'id': req.body.tid }, "direct_target", "delete")
+        res.status(204);
+        res.send("Target deleted successfully.");
+      } else {
+        res.status(400);
+        res.send("Deleting target failed.");
+      }
+    })
+    .catch(err => {
+      console.log(err);
+      res.status(500);
+      res.send("Deleting target failed.")
+    }));
 
 });
 

@@ -6,17 +6,7 @@ const upload = multer();
 const port = process.env.PORT || 3000;
 const mongoose = require('mongoose');
 const mongoUri = process.env.MONGO_URL || 'mongodb://localhost:27017/submissions';
-const mongoose = require('mongoose');
-
-const userSchema = new mongoose.Schema({
-  user_id: String,
-  email: String,
-  password: String,
-});
-
-const User = mongoose.model('User', userSchema);
-
-module.exports = User;
+mongoose.connect(mongoUri);
 require('./models/submission.js');
 require('./models/target.js');
 const submissionRouter = require('./submissionRouter.js');
