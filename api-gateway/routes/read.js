@@ -1,8 +1,19 @@
 const express = require('express');
+const router = express.Router();
 
-const app = express();
 
-app.get('/active', async function (req, res) {
+router.get('/targetbyid', async function(req, res) {
+
+  req.user._id
+  const response = await fetch("http://readservice:" + process.env.PORT + "/targets/get/" + req.user._id, {
+    method: 'GET', 
+  });
+
+  const result = await response.json();
+  res.json(result);
+});
+
+router.get('/active', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/active", {
     method: 'GET'
   }).then(result => {
@@ -15,7 +26,6 @@ app.get('/active', async function (req, res) {
     console.error(err);
     res.status(500).send(err);
   });
-
 });
 
-module.exports = app;
+module.exports = router;

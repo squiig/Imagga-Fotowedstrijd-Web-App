@@ -24,18 +24,6 @@ router.post('/', upload.single('image'), async function(req, res) {
   res.json(result);
 });
 
-
-router.get('/get', async function(req, res) {
-
-  req.user._id
-  const response = await fetch("http://targetservice:" + process.env.PORT + "/get/" + req.user._id, {
-    method: 'GET', 
-  });
-
-  const result = await response.json();
-  res.json(result);
-});
-
 router.delete('/delete/:id', async function(req, res) {
 
   let dataToSend = {

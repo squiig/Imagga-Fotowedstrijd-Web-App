@@ -33,12 +33,6 @@ router.post('/upload', async (req, res) => {
 
 });
 
-router.get('/get/:id', async (req, res) => {
-  console.log(req.body)
-  let targets = await Target.find({ user_id: req.params.id })
-  res.json(targets)
-});
-
 router.delete('/delete/:id', async (req, res) => {
 
   let target = await Target.find({ user_id: req.body.uid, _id: req.params.id })
