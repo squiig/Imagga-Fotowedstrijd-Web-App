@@ -1,26 +1,16 @@
 const mongoose = require('mongoose')
-const User = mongoose.model('User')
 const Target = mongoose.model('Target')
 const Submission = mongoose.model('Submission')
 
-async function createUser(content) {
-    if (await User.countDocuments({ _id: content._id }) == 0)
-        await User.create(content);
-}
-
-async function deleteUser(userId) {
-    await User.findByIdAndRemove(userId)
-    await User.deleteMany({ userId: userId })
-}
 
 async function createTarget(content) {
-    if (await Target.countDocuments({ _id: content._id }) == 0)
-        await Target.create(content);
+    console.log(content)
+    if (await Target.countDocuments({ id: content.id }) == 0)
+        await Target.create(content.target);
 }
 
 async function deleteTarget(targetId) {
-    await Target.findByIdAndRemove(targetId)
-    await Target.deleteMany({ targetId: targetId })
+    await Target.deleteOne({ id: targetId })
 }
 
 async function createSubmission(content) {
@@ -36,8 +26,6 @@ async function deleteSubmission(submissionId) {
 
 
 module.exports = {
-    createUser: createUser,
-    deleteUser: deleteUser,
     createTarget: createTarget,
     deleteTarget: deleteTarget,
     deleteSubmission: deleteSubmission,

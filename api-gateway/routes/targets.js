@@ -1,24 +1,21 @@
 const express = require('express');
 const multer = require('multer');
-
-const app = express();
+const router = express.Router();
 const upload = multer(); 
 
-/* Post target */
-app.post('/', upload.single('image'), async function(req, res) {
 
+router.post('/', upload.single('image'), async function(req, res) {
   let dataToSend = {
     imageData: req.file.buffer.toString('base64'),
-    additionalString: req.body
+    additionalString: req.body,
+    user: req.user._id
   };
 
   const jsonData = JSON.stringify(dataToSend);
-  
-  console.log("target route called");
   const response = await fetch("http://targetservice:" + process.env.PORT + "/upload", {
-    method: 'POST', // Specify POST method for sending data
+    method: 'POST', 
     headers: {
-      'Content-Type': 'application/json' // Set content type to JSON
+      'Content-Type': 'application/json' 
     },
     body: jsonData
   });
@@ -27,4 +24,35 @@ app.post('/', upload.single('image'), async function(req, res) {
   res.json(result);
 });
 
-module.exports = app;
+
+router.get('/get', async function(req, res) {
+
+  req.user._id
+  const response = await fetch("http://targetservice:" + process.env.PORT + "/get/" + req.user._id, {
+    method: 'GET', 
+  });
+
+  const result = await response.json();
+  res.json(result);
+});
+
+router.delete('/delete/:id', async function(req, res) {
+
+  let dataToSend = {
+    user: req.user._id
+  };
+  const jsonData = JSON.stringify(dataToSend);
+  const response = await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
+    method: 'DELETE', 
+    headers: {
+      'Content-Type': 'application/json' 
+    },
+    body: jsonData
+  });
+  const result = await response.text();
+  res.status = req.statusCode;
+  res.json(result);
+});
+
+
+module.exports = router;
