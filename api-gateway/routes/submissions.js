@@ -18,7 +18,6 @@ router.post('/:targetId', upload.single('image'), async (req, res, next) => {
   });
 
   const url = `http://submissionservice:${process.env.PORT}/targets/${targetId}/submissions`;
-
   await fetch(url, {
     method: 'POST',
     body: data

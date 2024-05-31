@@ -9,8 +9,8 @@ const mongoUri = process.env.MONGO_URL || 'mongodb://localhost:27017/submissions
 mongoose.connect(mongoUri);
 require('./models/submission.js');
 require('./models/target.js');
-const submissionRouter = require('./submissionRouter.js');
-const similarityRouter = require('./similarityRouter.js');
+const submissionRouter = require('./routes/submissionRouter.js');
+const similarityRouter = require('./routes/similarityRouter.js');
 
 // app.use(cors());
 
