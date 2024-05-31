@@ -1,21 +1,20 @@
 const express = require('express');
 const app = express();
-const mongoose = require('mongoose');
-const mongoUri = process.env.MONGO_URL || 'mongodb://localhost:27017/submissions';
-mongoose.connect(mongoUri);
-require('./models/submission.js');
-require('./models/target.js');
-const submissionRouter = require('./routes/submissionRouter.js');
-const similarityRouter = require('./routes/similarityRouter.js');
 
-// for parsing application/json
+// Connect to MongoDB (replace with your connection string)
+const mongoose = require('mongoose');
+const mongoUri = process.env.MONGO_URL || 'mongodb://submissiondb:27017/submissions';
+mongoose.connect(mongoUri)
+    .then(() => console.log("Connected to MongoDB"))
+    .catch((err) => console.error("Error connecting to MongoDB:", err));
+
 app.use(express.json({ limit: "50mb" }));
 app.use(express.json());
 
-app.use('/', submissionRouter, similarityRouter);
+const submissionRouter = require('./routes/submissionRouter.js');
+const similarityRouter = require('./routes/similarityRouter.js');
 
-const callbacks = require('./Utils/subscribeCallback.js');
-const subscriber = require('./mqtt/subscriber');
-subscriber.subscribe('direct_target', 'create', callbacks.createTarget);
+app.use('/', submissionRouter);
+app.use('/similarity', similarityRouter);
 
 module.exports = app;

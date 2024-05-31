@@ -1,68 +1,86 @@
 const express = require('express');
-const mongoose = require('mongoose');
-const Submission = mongoose.model('Submission');
+const createError = require('http-errors');
+const Submission = require('../models/submission');
 const router = express.Router();
-const submissionServiceUrl = `http://submissionservice:${process.env.PORT}`;
+const checkSimilarity = require('../services/similarity');
 
 /*
+  Create a new submission for a target.
+
   Expected body:
   {
+    targetId: String,
     image: file,
     user: {
       email: String
     }
   }
 */
-
-router.post('/targets/:targetId/submissions', async (req, res, next) => {
+router.post('/', async (req, res) => {
   const submission = new Submission({
-    targetId: req.params.targetId,
+    targetId: req.body.targetId,
     image: req.body.image,
-    createdByUser: req.body.user.email
+    createdByUser: req.body.userId
   });
 
-  res.status(200).send("HALLO");
-  return;
+  let score;
 
-  await fetch(submissionServiceUrl + "/similarity", {
-    body: {
-      targetId: submission.targetId,
-      entryImage: submission.image
-    },
-    method: "POST"
-  }).then(similarityResponse => {
-    if (!similarityResponse.body.score) {
-      res.status(500).send(`Did not receive a score from the similarity analysis! Error: ${similarityResponse.body.error}`);
-      return;
-    }
-    if (!similarityResponse.ok) {
-      res.status(500).send(`Similarity request FAILED with status ${similarityResponse.status} ${similarityResponse.statusText}! Error: ${similarityResponse.body.error}`);
-      return;
-    }
+  console.log(req);
 
-    submission.score = similarityResponse.body.score;
-    console.log("Retrieved similarity score for submission.");
+  try {
+    score = await checkSimilarity(submission.targetId, submission.image);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send(err);
+    return;
+  }
 
-  }).catch(err => {
-    const msg = "Similarity fetch FAILED: " + err;
-    console.error(msg);
-    res.status(500).send(msg);
-  });
+  res.status(200).send(score);
 
-  await submission.save()
-    .then(savedSubmission => {
-      if (savedSubmission != submission)
-        throw Error("Submission saved, but in an unexpected way: " + savedSubmission);
+  // await fetch(`http://submissionservice:${process.env.PORT}/similarity`, {
+  //   body: {
+  //     targetId: submission.targetId,
+  //     entryImage: submission.image
+  //   },
+  //   method: "POST",
+  //   headers: {
+  //     'Content-Type': 'application/json' // Set content type to JSON
+  //   },
+  // })
+  //   .then(response => response.json())
+  //   .then(similarityResponse => {
+  //     consonle.log('SIMILARITY RESPONSE: ' + similarityResponse);
+  //     if (!similarityResponse.body.score) {
+  //       return res.status(500).send(`Did not receive a score from the similarity analysis! Error: ${similarityResponse.body.error}`);
+  //     }
+  //     if (!similarityResponse.ok) {
+  //       res.status(500).send(`Similarity request FAILED with status ${similarityResponse.status} ${similarityResponse.statusText}! Error: ${similarityResponse.body.error}`);
+  //       return;
+  //     }
 
-      const msg = "Submission saved successfully: " + savedSubmission;
-      console.log(mgs);
-      res.status(200).send(msg);
+  //     submission.score = similarityResponse.body.score;
+  //     console.log("Retrieved similarity score for submission.");
 
-    }).catch(err => {
-      console.error(err);
-      res.status(500).send("Submission save FAILED!");
-      throw err;
-    });
+  //   }).catch(err => {
+  //     const msg = "Similarity fetch FAILED: " + err;
+  //     console.error(msg);
+  //     res.status(500).send(msg);
+  //   });
+
+  // await submission.save()
+  //   .then(savedSubmission => {
+  //     if (savedSubmission != submission)
+  //       throw Error("Submission saved, but in an unexpected way: " + savedSubmission);
+
+  //     const msg = "Submission saved successfully: " + savedSubmission;
+  //     console.log(mgs);
+  //     res.status(200).send(msg);
+
+  //   }).catch(err => {
+  //     console.error(err);
+  //     res.status(500).send("Submission save FAILED!");
+  //     throw err;
+  //   });
 });
 
 async function deleteSubmission(req, res) {

@@ -1,6 +1,5 @@
 const express = require('express');
-const mongoose = require('mongoose');
-const Target = mongoose.model('Target');
+const Target = require('../models/target');
 const router = express.Router();
 const FormData = require('form-data');
 
@@ -11,7 +10,7 @@ const FormData = require('form-data');
     entryImage: String
   }
 */
-router.post('/similarity', async (req, res) => {
+router.post('/', async (req, res) => {
   let score = 0;
 
   const target = await Target.findById(req.body.targetId);
