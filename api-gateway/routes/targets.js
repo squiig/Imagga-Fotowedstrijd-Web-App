@@ -1,14 +1,14 @@
 const express = require('express');
 const multer = require('multer');
 const router = express.Router();
-const upload = multer(); 
+const upload = multer();
 
 
-router.post('/', upload.single('image'), async function(req, res) {
+router.post('/', upload.single('image'), async function (req, res) {
 
 
   if (!req.body)
-  return res.status(400).send('Cannot POST empty body');
+    return res.status(400).send('Cannot POST empty body');
 
   if (!req.file)
     return res.status(400).send('No File found');
@@ -20,29 +20,32 @@ router.post('/', upload.single('image'), async function(req, res) {
   };
 
   const jsonData = JSON.stringify(dataToSend);
-  const response = await fetch("http://targetservice:" + process.env.PORT + "/upload", {
-    method: 'POST', 
+  await fetch("http://targetservice:" + process.env.PORT + "/upload", {
+    method: 'POST',
     headers: {
-      'Content-Type': 'application/json' 
+      'Content-Type': 'application/json'
     },
     body: jsonData
-  });
-
-  const result = await response.text();
-  res.status(response.status).json(result);
+  }).then(response => response.text())
+    .then(msg => {
+      res.status(msg.status).json(msg);
+    }).catch(err => {
+      const msg = err;
+      console.error(msg);
+      res.status(500).json({ message: msg, error: err });
+    });
 });
 
-
-router.delete('/delete/:id', async function(req, res) {
+router.delete('/delete/:id', async function (req, res) {
 
   let dataToSend = {
-    user: req.user._id
+    uid: req.user._id
   };
   const jsonData = JSON.stringify(dataToSend);
   const response = await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
-    method: 'DELETE', 
+    method: 'DELETE',
     headers: {
-      'Content-Type': 'application/json'  
+      'Content-Type': 'application/json'
     },
     body: jsonData
   });

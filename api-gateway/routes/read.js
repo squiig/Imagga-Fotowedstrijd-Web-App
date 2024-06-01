@@ -16,10 +16,8 @@ router.get('/active', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/active", {
     method: 'GET'
   }).then(result => {
-    console.log("result: " + result.body);
     return result.json();
   }).then(json => {
-    console.log(json);
     res.status(200).send(json);
   }).catch(err => {
     console.error(err);

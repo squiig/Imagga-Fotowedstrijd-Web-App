@@ -36,8 +36,6 @@ async function compareImage(target, submissionImage) {
                 axios.request(entryConfig)
               ]);
               
-              console.log("1 is: " + JSON.stringify(firstResponse.data))
-              console.log("2 is: " + JSON.stringify(secondResponse.data))
             let score = compareTags(firstResponse.data.result.tags, secondResponse.data.result.tags);
             return score;
         } catch (error) {

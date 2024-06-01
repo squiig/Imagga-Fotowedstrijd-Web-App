@@ -79,7 +79,6 @@ async function checkSimilarity(targetId, entryImage) {
     
 
     const compareUrl = `${process.env.IMAGGA_ENDPOINT}/v2/images-similarity/categories/general_v3?image_upload_id=${firstResponse.data.result.upload_id}&image2_upload_id=${firstResponse.data.result.upload_id}`;
-    console.log(compareUrl)
     config = {
         method: 'get',
         url: compareUrl,
@@ -95,7 +94,6 @@ async function checkSimilarity(targetId, entryImage) {
     await axios.request(config)
         .then((response) => {
             score = Math.round(-100 * (response.data.result.distance - 10)) / 100;
-            console.log("score: " + score)
             return score;
         })
         .catch((error) => {

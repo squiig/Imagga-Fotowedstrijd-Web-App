@@ -1,16 +1,16 @@
 const express = require('express');
 const multer = require('multer');
 const router = express.Router();
-const upload = multer(); 
+const upload = multer();
 
 /* POST new submission. */
-router.post('/', upload.single('image'), async function(req, res) {
+router.post('/', upload.single('image'), async function (req, res) {
 
   if (!req.body)
     return res.status(400).send('Cannot POST empty body');
 
   if (!req.file)
-  return res.status(400).send('No File found');
+    return res.status(400).send('No File found');
 
   let dataToSend = {
     image: req.file.buffer.toString('base64'),
@@ -24,14 +24,13 @@ router.post('/', upload.single('image'), async function(req, res) {
   await fetch(url, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json' 
+      'Content-Type': 'application/json'
     },
     body: jsonData
   })
     .then(submissionResponse => submissionResponse.text())
     .then(msg => {
-      console.log(msg);
-      res.status(200).send(msg);
+      res.status(msg.status).json(msg);
     }).catch(err => {
       const msg = err;
       console.error(msg);

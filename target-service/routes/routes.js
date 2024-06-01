@@ -25,14 +25,23 @@ router.post('/upload', async (req, res) => {
       res.status(201).send("Created target")
     })
     .catch(err => {
-      res.status(400).send("Saving target failed.");
-    });
+    if (error.name === "ValidationError") {
+      let errors = {};
+
+      Object.keys(error.errors).forEach((key) => {
+        errors[key] = error.errors[key].message;
+      });
+
+      return res.status(400).send(errors);
+    }
+    res.status(500).send("Saving target failed.");
+  });
 
 });
 
 router.delete('/delete/:id', async (req, res) => {
 
-  let target = await Target.find({_id: req.params.id })
+  let target = await Target.findOne({_id: req.params.id })
   if (target == null) {
     res.status(404).send("Target not found.");
     return res;
