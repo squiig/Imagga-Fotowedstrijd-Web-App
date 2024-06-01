@@ -15,7 +15,7 @@ router.post('/', upload.single('image'), async function (req, res) {
   let dataToSend = {
     image: req.file.buffer.toString('base64'),
     targetId: req.body.targetId,
-    userId: req.body.email
+    userId: req.user._id
   };
 
   const jsonData = JSON.stringify(dataToSend);

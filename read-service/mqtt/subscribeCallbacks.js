@@ -15,7 +15,7 @@ async function deleteTarget(content) {
 }
 async function createSubmission(content) {
     if (await Submission.countDocuments({ _id: content.submission._id }) == 0)
-        await Submission.create(content);
+        await Submission.create(content.submission);
 }
 
 async function deleteSubmission(content) {
