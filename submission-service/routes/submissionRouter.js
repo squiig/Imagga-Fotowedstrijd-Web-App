@@ -1,5 +1,5 @@
 const express = require('express');
-const createError = require('http-errors');
+const publisher = require('../mqtt/publisher');
 const Submission = require('../models/submission');
 const Target = require('../models/target');
 const router = express.Router();
@@ -31,16 +31,24 @@ router.post('/', async (req, res) => {
           .then(function (resultArray) {
             return resultArray[0] + resultArray[1]
           })
-
-
       }
     })
     .then((score) => {
-      res.status(200).send({ score: score });
-    }).catch((error) => {
-      res.status(error.code || 500).send(error);
+      submission.score = score
+    })
+    .then(async() =>{
+      return await submission.save()
+    })
+    .then(savedSubmision => {
+      publisher.publishDirectExchange({ 'submission': savedSubmision }, "direct_submission", "create")
+      res.status(201);
+      res.send("Created submission")
+    })
+    .catch(err => {
+      console.log(err);
+      res.status(err.code || 500);
+      res.send("Saving submission failed.")
     });
-
 });
 
 async function deleteSubmission(req, res) {

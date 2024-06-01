@@ -1,7 +1,7 @@
 const amqp = require('amqplib/callback_api')
 
 async function subscribe(exchange, key, callback) {
-    let queueName = exchange + '-' + key + '-targetService';
+    let queueName = exchange + '-' + key + '-submissionService';
     
     (async () => {
         try {
