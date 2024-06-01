@@ -11,6 +11,7 @@ router.get('/get/:id', async (req, res) => {
 
 /* GET active targets listing. */
 router.get('/active', async function (req, res) {
+  console.log(new Date().toISOString())
   let targets = await Target.find({
     "starttime": {
       $gt: new Date().toISOString()

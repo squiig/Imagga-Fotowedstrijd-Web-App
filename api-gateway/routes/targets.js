@@ -28,30 +28,30 @@ router.post('/', upload.single('image'), async function (req, res) {
     body: jsonData
   }).then(response => response.text())
     .then(msg => {
-      res.status(msg.status).json(msg);
+      res.status(200).json(msg);
     }).catch(err => {
       const msg = err;
       console.error(msg);
       res.status(500).json({ message: msg, error: err });
     });
-});
-
-router.delete('/delete/:id', async function (req, res) {
-
-  let dataToSend = {
-    uid: req.user._id
-  };
-  const jsonData = JSON.stringify(dataToSend);
-  const response = await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
-    method: 'DELETE',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: jsonData
   });
-  const result = await response.text();
-  res.status(response.status).json(result);
-});
+
+  router.delete('/delete/:id', async function (req, res) {
+
+    let dataToSend = {
+      uid: req.user._id
+    };
+    const jsonData = JSON.stringify(dataToSend);
+    const response = await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: jsonData
+    });
+    const result = await response.text();
+    res.status(response.status).json(result);
+  });
 
 
-module.exports = router;
+  module.exports = router;

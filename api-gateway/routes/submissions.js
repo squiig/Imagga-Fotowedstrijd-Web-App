@@ -28,11 +28,10 @@ router.post('/', upload.single('image'), async function (req, res) {
     },
     body: jsonData
   })
-    .then(submissionResponse => submissionResponse.text())
+    .then(response => response.text())
     .then(msg => {
-      res.status(msg.status).json(msg);
+      res.status(200).json(msg);
     }).catch(err => {
-      const msg = err;
       console.error(msg);
       res.status(500).json({ message: msg, error: err });
     });

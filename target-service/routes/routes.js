@@ -24,7 +24,7 @@ router.post('/upload', async (req, res) => {
       publisher.publishDirectExchange({ 'target': savedTarget }, "direct_target", "create")
       res.status(201).send("Created target")
     })
-    .catch(err => {
+    .catch(error => {
     if (error.name === "ValidationError") {
       let errors = {};
 
