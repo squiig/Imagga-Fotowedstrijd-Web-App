@@ -77,17 +77,6 @@ async function checkSimilarity(targetId, entryImage) {
         axios.request(entryConfig)
       ]);
     
-    if(firstResponse.data.status.type == "succes"){
-
-        
-    }
-    console.log("firstResponse: " + JSON.stringify(firstResponse.data))
-
-    if(secondResponse.data.status.type == "succes"){
-        
-        
-    }
-    console.log("secondResponse: " + JSON.stringify(secondResponse.data))
 
     const compareUrl = `${process.env.IMAGGA_ENDPOINT}/v2/images-similarity/categories/general_v3?image_upload_id=${firstResponse.data.result.upload_id}&image2_upload_id=${firstResponse.data.result.upload_id}`;
     console.log(compareUrl)
@@ -97,7 +86,7 @@ async function checkSimilarity(targetId, entryImage) {
         // headers: {
         //     'Authorization': 'Basic ' + process.env.IMAGGA_AUTH
         // },
-        data : {username: "acc_58905f59a7ab950" , password: "f87b5df804c244181167631ac6a3ec5a" }
+        data : {username: process.env.IMAGGA_KEY , password: process.env.IMAGGA_SECRET }
 
     };
 
@@ -105,7 +94,6 @@ async function checkSimilarity(targetId, entryImage) {
 
     await axios.request(config)
         .then((response) => {
-            console.log("respone: " + response.data)
             score = Math.round(-100 * (response.data.result.distance - 10)) / 100;
             console.log("score: " + score)
             return score;

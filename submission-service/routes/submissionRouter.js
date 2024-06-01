@@ -1,86 +1,46 @@
 const express = require('express');
 const createError = require('http-errors');
 const Submission = require('../models/submission');
+const Target = require('../models/target');
 const router = express.Router();
-const checkSimilarity = require('../services/similarity');
 
-/*
-  Create a new submission for a target.
+// const checkSimilarity = require('../services/similarity');
+const compareImage = require('../services/tagMatcher');
+const timeScore = require('../services/timeScore');
 
-  Expected body:
-  {
-    targetId: String,
-    image: file,
-    user: {
-      email: String
-    }
-  }
-*/
 router.post('/', async (req, res) => {
+
+
   const submission = new Submission({
     targetId: req.body.targetId,
     image: req.body.image,
-    createdByUser: req.body.userId
+    createdByUser: req.body.userId,
+    score: 0
   });
 
-  let score;
+  await Target.findById(submission.targetId)
+    .then(async function (target) {
+      if (!target)
+        throw { message: `Target with id:${submission.targetId} could not be found.`, code: 400 };
+      else {
 
-  console.log(req.body);
+        //get imagescore and timescore
+        return Promise.all([
+          await compareImage.compareImage(target, submission.image),
+          timeScore(target)])
+          .then(function (resultArray) {
+            return resultArray[0] + resultArray[1]
+          })
 
-  try {
-    score = await checkSimilarity(submission.targetId, submission.image);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send(err);
-    return;
-  }
 
-  res.status(200).send(score);
+      }
+    })
+    .then((score) => {
+      res.status(200).send({ score: score });
+    }).catch((error) => {
+      res.status(error.code || 500).send(error);
+    });
 
-  // await fetch(`http://submissionservice:${process.env.PORT}/similarity`, {
-  //   body: {
-  //     targetId: submission.targetId,
-  //     entryImage: submission.image
-  //   },
-  //   method: "POST",
-  //   headers: {
-  //     'Content-Type': 'application/json' // Set content type to JSON
-  //   },
-  // })
-  //   .then(response => response.json())
-  //   .then(similarityResponse => {
-  //     consonle.log('SIMILARITY RESPONSE: ' + similarityResponse);
-  //     if (!similarityResponse.body.score) {
-  //       return res.status(500).send(`Did not receive a score from the similarity analysis! Error: ${similarityResponse.body.error}`);
-  //     }
-  //     if (!similarityResponse.ok) {
-  //       res.status(500).send(`Similarity request FAILED with status ${similarityResponse.status} ${similarityResponse.statusText}! Error: ${similarityResponse.body.error}`);
-  //       return;
-  //     }
-
-  //     submission.score = similarityResponse.body.score;
-  //     console.log("Retrieved similarity score for submission.");
-
-  //   }).catch(err => {
-  //     const msg = "Similarity fetch FAILED: " + err;
-  //     console.error(msg);
-  //     res.status(500).send(msg);
-  //   });
-
-  // await submission.save()
-  //   .then(savedSubmission => {
-  //     if (savedSubmission != submission)
-  //       throw Error("Submission saved, but in an unexpected way: " + savedSubmission);
-
-  //     const msg = "Submission saved successfully: " + savedSubmission;
-  //     console.log(mgs);
-  //     res.status(200).send(msg);
-
-  //   }).catch(err => {
-  //     console.error(err);
-  //     res.status(500).send("Submission save FAILED!");
-  //     throw err;
-  //   });
 });
 
 async function deleteSubmission(req, res) {

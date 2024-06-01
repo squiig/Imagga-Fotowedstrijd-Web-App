@@ -33,7 +33,7 @@ router.post('/', upload.single('image'), async function(req, res) {
       console.log(msg);
       res.status(200).send(msg);
     }).catch(err => {
-      const msg = `Could not submit image for target id: ${targetId}. Error: ${err}`;
+      const msg = err;
       console.error(msg);
       res.status(500).json({ message: msg, error: err });
     });
