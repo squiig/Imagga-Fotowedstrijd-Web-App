@@ -7,7 +7,7 @@ function timeScore(target) {
   
     const daysRemaining = Math.floor((endtime - today) / (1000 * 60 * 60 * 24));
     const score = Math.max(0, Math.floor((daysRemaining / totalDays) * 100));
-  
+    console.log(`${score}% of time`);
     return score;
 }
 

@@ -44,11 +44,16 @@ router.post('/', async (req, res) => {
       res.status(201);
       res.send("Created submission")
     })
-    .catch(err => {
-      console.log(err);
-      res.status(err.code || 500);
-      res.send("Saving submission failed.")
-    });
+    .catch(error => {
+    if (error.name === "ValidationError") {
+      let errors = {};
+      Object.keys(error.errors).forEach((key) => {
+        errors[key] = error.errors[key].message;
+      });
+      return res.status(400).send(errors);
+    }
+    res.status(500).send("Saving submission failed.");
+  });
 });
 
 async function deleteSubmission(req, res) {
