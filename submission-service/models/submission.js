@@ -1,10 +1,10 @@
-const mongoose = require('mongoose')
+const mongoose = require('mongoose');
 const path = require('node:path');
 
-var submissionSchema = new mongoose.Schema({
+const submissionSchema = new mongoose.Schema({
 	createdByUser: { type: String, required: true },
 	image: { type: String, required: true },
-	targetId: { type: mongoose.Schema.Types.ObjectId, required: true },
+	targetId: { type: String, required: true },
 	score: { type: Number, required: false }
 });
 
@@ -20,4 +20,6 @@ submissionSchema.path('image').validate(function (image) {
 },
 	'Image error: invalid format or size');
 
-mongoose.model('Submission', submissionSchema)
+const Submission = mongoose.model('Submission', submissionSchema);
+
+module.exports = Submission;

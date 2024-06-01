@@ -23,7 +23,7 @@ const callbacks = require('./Utils/subscribeCallbacks')
 const subscriber = require('./mqtt/subscriber')
 subscriber.subscribe('direct_target', 'create', callbacks.createTarget)
 subscriber.subscribe('direct_target', 'delete', callbacks.deleteTarget)
-subscriber.subscribe('direct_submission', 'create', callbacks.createTarget)
+subscriber.subscribe('direct_submission', 'create', callbacks.createSubmission)
 
 app.use(logger('dev'));
 app.use(express.json());

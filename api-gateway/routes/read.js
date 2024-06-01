@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 
-
 router.get('/targetbyid', async function(req, res) {
 
   req.user._id
@@ -9,8 +8,8 @@ router.get('/targetbyid', async function(req, res) {
     method: 'GET', 
   });
 
-  const result = await response.json();
-  res.json(result);
+   const result = await response.json();
+  res.status(response.status).json(result);
 });
 
 router.get('/active', async function (req, res) {

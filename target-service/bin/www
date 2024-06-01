@@ -5,7 +5,7 @@
  */
 
 var app = require('../app');
-var debug = require('debug')('api-gateway:server');
+var debug = require('debug')('target-service:server');
 var http = require('http');
 
 /**

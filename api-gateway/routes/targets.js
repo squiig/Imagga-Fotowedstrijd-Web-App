@@ -5,6 +5,14 @@ const upload = multer();
 
 
 router.post('/', upload.single('image'), async function(req, res) {
+
+
+  if (!req.body)
+  return res.status(400).send('Cannot POST empty body');
+
+  if (!req.file)
+    return res.status(400).send('No File found');
+
   let dataToSend = {
     imageData: req.file.buffer.toString('base64'),
     additionalString: req.body,
@@ -21,8 +29,9 @@ router.post('/', upload.single('image'), async function(req, res) {
   });
 
   const result = await response.text();
-  res.json(result);
+  res.status(response.status).json(result);
 });
+
 
 router.delete('/delete/:id', async function(req, res) {
 
@@ -33,13 +42,12 @@ router.delete('/delete/:id', async function(req, res) {
   const response = await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
     method: 'DELETE', 
     headers: {
-      'Content-Type': 'application/json' 
+      'Content-Type': 'application/json'  
     },
     body: jsonData
   });
   const result = await response.text();
-  res.status = req.statusCode;
-  res.json(result);
+  res.status(response.status).json(result);
 });
 
 
