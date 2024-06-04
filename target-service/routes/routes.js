@@ -34,7 +34,7 @@ router.post('/upload', async (req, res) => {
 
         return res.status(400).send(errors);
       }
-      res.status(500).send("Saving target failed.");
+      res.status(500).send("Saving target failed. Error: " + error);
     });
 
 });
