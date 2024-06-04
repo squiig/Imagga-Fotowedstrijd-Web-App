@@ -5,7 +5,7 @@ const logger = require('morgan');
 const submissionsRouter = require('./routes/submissionRouter');
 
 const mongoose = require('mongoose');
-const mongoUri = process.env.MONGO_URL || 'mongodb://readservicedb:27017/read';
+const mongoUri = process.env.MONGO_URL || 'mongodb://submissiondb:27017/submissions';
 mongoose.connect(mongoUri)
   .then(() => console.log("Connected to MongoDB"))
   .catch((err) => console.error("Error connecting to MongoDB:", err));
