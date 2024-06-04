@@ -30,8 +30,17 @@ services:
     ports:
       - "3000:3000"
     environment:
-      MONGO_URL: mongodb://userdb:27017/users
+      MONGO_URL: mongodb://gatewaydb:27017/users
       PORT: 3000
+
+  gatewaydb:
+    container_name: gatewaydb
+    image: mongo:latest
+    restart: on-failure:3
+    expose:
+      - 27017
+    volumes:
+      - gatewaydb:/data/db
 
   readservice:
     container_name: readservice
@@ -57,15 +66,6 @@ services:
       - 27017
     volumes:
       - readservicedb:/data/db
-
-  userdb:
-    container_name: userdb
-    image: mongo:latest
-    restart: on-failure:3
-    expose:
-      - 27017
-    volumes:
-      - userdb:/data/db
 
   targetservice:
     container_name: targetservice
@@ -102,7 +102,7 @@ services:
       RABBITMQ_PORT: 5672
       PORT: 3000
       MONGO_URL: mongodb://submissiondb:27017/submissions
-      IMAGGA_KEY: acc_58905f59a7ab950 
+      IMAGGA_KEY: acc_58905f59a7ab950
       IMAGGA_SECRET: f87b5df804c244181167631ac6a3ec5a
       IMAGGA_ENDPOINT: https://api.imagga.com
       IMAGGA_AUTH: YWNjXzU4OTA1ZjU5YTdhYjk1MDpmODdiNWRmODA0YzI0NDE4MTE2NzYzMWFjNmEzZWM1YQ==
@@ -111,7 +111,6 @@ services:
         condition: service_started
       rabbitmq:
         condition: service_healthy
-
 
   submissiondb:
     container_name: submissiondb
@@ -126,5 +125,5 @@ volumes:
   submissiondb:
   targetdb:
   readservicedb:
-  userdb:
+  gatewaydb:
   rabbitmq:
