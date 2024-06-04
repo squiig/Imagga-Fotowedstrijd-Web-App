@@ -25,8 +25,8 @@ router.post('/', async (req, res) => {
       else {
 
         //get imagescore and timescore
-        return Promise.all([
-          await compareImage.compareImage(target, submission.image),
+        return await Promise.all([
+          compareImage.compareImage(target, submission.image),
           timeScore(target)])
           .then(function (resultArray) {
             return resultArray[0] + resultArray[1]
@@ -36,7 +36,7 @@ router.post('/', async (req, res) => {
     .then((score) => {
       submission.score = score
     })
-    .then(async() =>{
+    .then(async () => {
       return await submission.save()
     })
     .then(savedSubmision => {
@@ -45,15 +45,15 @@ router.post('/', async (req, res) => {
       res.send("Created submission")
     })
     .catch(error => {
-    if (error.name === "ValidationError") {
-      let errors = {};
-      Object.keys(error.errors).forEach((key) => {
-        errors[key] = error.errors[key].message;
-      });
-      return res.status(400).send(errors);
-    }
-    res.status(500).send("Saving submission failed.");
-  });
+      if (error.name === "ValidationError") {
+        let errors = {};
+        Object.keys(error.errors).forEach((key) => {
+          errors[key] = error.errors[key].message;
+        });
+        return res.status(400).send(errors);
+      }
+      res.status(500).send("Saving submission failed.");
+    });
 });
 
 async function deleteSubmission(req, res) {
