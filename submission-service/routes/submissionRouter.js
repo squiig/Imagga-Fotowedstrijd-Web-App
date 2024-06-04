@@ -36,9 +36,7 @@ router.post('/', async (req, res) => {
     .then((score) => {
       submission.score = score
     })
-    .then(async () => {
-      return await submission.save()
-    })
+    .then(() => submission.save())
     .then(savedSubmision => {
       publisher.publishDirectExchange({ 'submission': savedSubmision }, "direct_submission", "create")
       res.status(201);
