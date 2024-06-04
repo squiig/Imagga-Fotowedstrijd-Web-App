@@ -25,28 +25,28 @@ router.post('/upload', async (req, res) => {
       res.status(201).send("Created target")
     })
     .catch(error => {
-    if (error.name === "ValidationError") {
-      let errors = {};
+      if (error.name === "ValidationError") {
+        let errors = {};
 
-      Object.keys(error.errors).forEach((key) => {
-        errors[key] = error.errors[key].message;
-      });
+        Object.keys(error.errors).forEach((key) => {
+          errors[key] = error.errors[key].message;
+        });
 
-      return res.status(400).send(errors);
-    }
-    res.status(500).send("Saving target failed.");
-  });
+        return res.status(400).send(errors);
+      }
+      res.status(500).send("Saving target failed.");
+    });
 
 });
 
 router.delete('/delete/:id', async (req, res) => {
 
-  let target = await Target.findOne({_id: req.params.id })
+  let target = await Target.findOne({ _id: req.params.id })
   if (target == null) {
     res.status(404).send("Target not found.");
     return res;
   }
-  if ( target.user_id != req.body.uid) {
+  if (target.user_id != req.body.uid) {
     res.status(401).send("Not authorized");
     return res;
   }
@@ -56,7 +56,7 @@ router.delete('/delete/:id', async (req, res) => {
         publisher.publishDirectExchange({ 'id': req.params.id }, "direct_target", "delete")
         res.status(200).send("Target deleted successfully.");
       } else {
-;
+        ;
         res.status(400).send("Deleting target failed.");
       }
     })
