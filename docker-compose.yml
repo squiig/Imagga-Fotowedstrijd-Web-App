@@ -15,6 +15,7 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: user
       RABBITMQ_DEFAULT_PASS: secret
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbit log_levels [{connection,error}]"
     healthcheck:
       test: rabbitmq-diagnostics -q ping
       interval: 30s
@@ -29,8 +30,17 @@ services:
     ports:
       - "3000:3000"
     environment:
-      MONGO_URL: mongodb://userdb:27017/users
+      MONGO_URL: mongodb://gatewaydb:27017/users
       PORT: 3000
+
+  gatewaydb:
+    container_name: gatewaydb
+    image: mongo:latest
+    restart: on-failure:3
+    expose:
+      - 27017
+    volumes:
+      - gatewaydb:/data/db
 
   readservice:
     container_name: readservice
@@ -39,7 +49,7 @@ services:
       dockerfile: Dockerfile
     environment:
       PORT: 3000
-      MONGO_URL: mongodb://submissiondb:27017/submissions
+      MONGO_URL: mongodb://readservicedb:27017/read
       RABBITMQ_URL: amqp://user:secret@rabbitmq
       RABBITMQ_PORT: 5672
     depends_on:
@@ -56,15 +66,6 @@ services:
       - 27017
     volumes:
       - readservicedb:/data/db
-
-  userdb:
-    container_name: userdb
-    image: mongo:latest
-    restart: on-failure:3
-    expose:
-      - 27017
-    volumes:
-      - userdb:/data/db
 
   targetservice:
     container_name: targetservice
@@ -97,19 +98,19 @@ services:
       context: submission-service
       dockerfile: Dockerfile
     environment:
+      RABBITMQ_URL: amqp://user:secret@rabbitmq
+      RABBITMQ_PORT: 5672
       PORT: 3000
       MONGO_URL: mongodb://submissiondb:27017/submissions
-      IMAGGA_KEY: acc_d7882d46d5b7dbb
-      IMAGGA_SECRET: 50efd82a9159186872cabdc2ef51e435
+      IMAGGA_KEY: acc_58905f59a7ab950
+      IMAGGA_SECRET: f87b5df804c244181167631ac6a3ec5a
       IMAGGA_ENDPOINT: https://api.imagga.com
-      IMAGGA_AUTH: YWNjX2Q3ODgyZDQ2ZDViN2RiYjo1MGVmZDgyYTkxNTkxODY4NzJjYWJkYzJlZjUxZTQzNQ==
+      IMAGGA_AUTH: YWNjXzU4OTA1ZjU5YTdhYjk1MDpmODdiNWRmODA0YzI0NDE4MTE2NzYzMWFjNmEzZWM1YQ==
     depends_on:
       submissiondb:
         condition: service_started
       rabbitmq:
         condition: service_healthy
-    # ports:
-    #   - "3001:3000" # Weghalen na testen
 
   submissiondb:
     container_name: submissiondb
@@ -124,5 +125,5 @@ volumes:
   submissiondb:
   targetdb:
   readservicedb:
-  userdb:
+  gatewaydb:
   rabbitmq:

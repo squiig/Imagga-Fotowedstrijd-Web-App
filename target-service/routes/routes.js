@@ -22,47 +22,47 @@ router.post('/upload', async (req, res) => {
   await newTarget.save()
     .then(savedTarget => {
       publisher.publishDirectExchange({ 'target': savedTarget }, "direct_target", "create")
-      res.status(201);
-      res.send("Created target")
+      res.status(201).send("Created target")
     })
-    .catch(err => {
-      console.log(err);
-      res.status(400);
-      res.send("Saving target failed.")
+    .catch(error => {
+      if (error.name === "ValidationError") {
+        let errors = {};
+
+        Object.keys(error.errors).forEach((key) => {
+          errors[key] = error.errors[key].message;
+        });
+
+        return res.status(400).send(errors);
+      }
+      res.status(500).send("Saving target failed. Error: " + error);
     });
 
 });
 
-router.get('/get/:id', async (req, res) => {
-  console.log(req.body)
-  let targets = await Target.find({ user_id: req.params.id })
-  res.json(targets)
-});
-
 router.delete('/delete/:id', async (req, res) => {
 
-  let target = await Target.find({ user_id: req.body.uid, _id: req.params.id })
+  let target = await Target.findOne({ _id: req.params.id })
   if (target == null) {
-    res.status(404);
-    res.send("Target not found.");
-    return;
+    res.status(404).send("Target not found.");
+    return res;
   }
-
-  (await Target.deleteOne({ id: req.body.tid })
+  if (target.user_id != req.body.uid) {
+    res.status(401).send("Not authorized");
+    return res;
+  }
+  (await Target.deleteOne({ _id: req.params.id })
     .then(deletedTarget => {
       if (deletedTarget.acknowledged) {
-        publisher.publishDirectExchange({ 'id': req.body.tid }, "direct_target", "delete")
-        res.status(204);
-        res.send("Target deleted successfully.");
+        publisher.publishDirectExchange({ 'id': req.params.id }, "direct_target", "delete")
+        res.status(200).send("Target deleted successfully.");
       } else {
-        res.status(400);
-        res.send("Deleting target failed.");
+        ;
+        res.status(400).send("Deleting target failed.");
       }
     })
     .catch(err => {
       console.log(err);
-      res.status(500);
-      res.send("Deleting target failed.")
+      res.status(500).send("Deleting target failed.")
     }));
 
 });

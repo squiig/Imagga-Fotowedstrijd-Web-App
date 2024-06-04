@@ -14,13 +14,13 @@ const FormData = require('form-data');
 router.post('/similarity', async (req, res) => {
   let score = 0;
 
-  let target = await Target.findById(req.body.targetId);
+  const target = await Target.findById(req.body.targetId);
   if (!target) {
-    res.json({ service: 'SubmissionService', validationError: `Target with id:${req.body.targetId} could not be found.` });
+    res.status(400).json({ service: 'SubmissionService', error: `Target with id:${req.body.targetId} could not be found.` });
     return;
   }
   if (target.imageBase64 === req.body.entryImage) {
-    res.json({ service: 'SubmissionService', validationError: `Target image cannot be exactly the same as entry image.` });
+    res.status(400).json({ service: 'SubmissionService', error: `Target image cannot be exactly the same as entry image.` });
     return;
   }
 
@@ -42,10 +42,10 @@ router.post('/similarity', async (req, res) => {
   await axios.request(config)
     .then((response) => {
       score = Math.round(-100 * (response.data.result.distance - 10)) / 100;
-      res.json({ score: score });
+      res.status(200).json({ score: score });
     })
     .catch((error) => {
-      res.json({ service: 'SubmissionService', error: error });
+      res.status(500).json({ service: 'SubmissionService', error: error });
     });
 });
 

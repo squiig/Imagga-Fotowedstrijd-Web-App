@@ -13,9 +13,10 @@ const targetSchema = new mongoose.Schema({
     type: Date,
     required: true,
     validate: {
-      validator: function(value) {
+      validator: function (value) {
         return value > this.starttime;
-      }}
+      }
+    }
   },
   description: {
     type: String,

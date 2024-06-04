@@ -1,18 +1,27 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const router = express.Router();
 const Target = require('../models/target');
 
-/* GET targets listing. */
+
+/* GET targets listing by id. */
+router.get('/get/:id', async (req, res) => {
+  const targets = await Target.find({ user_id: req.params.id })
+  res.json(targets)
+});
+
+/* GET active targets listing. */
 router.get('/active', async function (req, res) {
-  let targets = await Target.find({ 
+  console.log(new Date())
+  const targets = await Target.find({
     "starttime": {
-      $gte: new Date().toISOString()
+      $lte: new Date()
     },
     "endtime": {
-      $lte: new Date().toISOString()
-    }});
+      $gt: new Date()
+    }
+  });
 
-  res.json(targets)
+  res.json(targets);
 });
 
 

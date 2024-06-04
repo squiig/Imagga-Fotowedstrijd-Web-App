@@ -1,9 +1,23 @@
 var express = require('express');
 var router = express.Router();
+const Submission = require('../models/submission');
+const Target = require('../models/target');
 
+
+//Moet Nog auth op
 /* GET submissions listing. */
-router.get('/', function (req, res, next) {
-  res.send('respond with a resource');
+router.get('/get/:id/:uid', async (req, res) => {
+  let target = await Target.findOne({_id: req.params.id })
+  if (target == null) {
+    res.status(404).send("Target not found.");
+    return res;
+  }
+  if ( target.user_id != req.params.uid) {
+    res.status(401).send("Not authorized");
+    return res;
+  }
+  let submission = await Submission.find({ targetId: req.params.id })
+  res.json(submission)
 });
 
 module.exports = router;
