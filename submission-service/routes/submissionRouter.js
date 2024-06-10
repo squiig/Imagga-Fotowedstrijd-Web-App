@@ -10,7 +10,6 @@ const timeScore = require('../services/timeScore');
 
 router.post('/', async (req, res) => {
 
-
   const submission = new Submission({
     targetId: req.body.targetId,
     image: req.body.image,
@@ -18,20 +17,24 @@ router.post('/', async (req, res) => {
     score: 0
   });
 
-  await Target.findById(submission.targetId)
-    .then(async function (target) {
-      if (!target)
-        throw { message: `Target with id:${submission.targetId} could not be found.`, code: 400 };
-      else {
+  const time = new Date();
+  const target = await Target.findById(submission.targetId).exec();
+  if (target.endtime < time) {
+    res.status(400).send("Target is already finished");
+    return;
+  }
 
-        //get imagescore and timescore
-        return await Promise.all([
-          compareImage.compareImage(target, submission.image),
-          timeScore(target)])
-          .then(function (resultArray) {
-            return resultArray[0] + resultArray[1]
-          })
-      }
+  await Target.findById(submission.targetId)
+    .then(async (target) => {
+      if (!target) throw { message: `Target with id:${submission.targetId} could not be found.`, code: 400 };
+
+      //get imagescore and timescore
+      return await Promise.all([
+        compareImage.compareImage(target, submission.image),
+        timeScore(target)
+      ]).then(function (resultArray) {
+        return resultArray[0] + resultArray[1]
+      });
     })
     .then((score) => {
       submission.score = score
@@ -54,13 +57,12 @@ router.post('/', async (req, res) => {
     });
 });
 
-async function deleteSubmission(req, res) {
+router.delete('/targets/:targetId/submissions/:submissionId', async (req, res) => {
   await Submission.findById(req.params.submissionId)
     .then(submission => {
       if (req.body.user.email == submission.createdByUser || req.body.user.isAdmin) {
         submission.remove().then(function () {
-          res.status(201);
-          res.send("Data deleted");
+          res.status(201).send("Data deleted");
         }).catch(err => {
           console.log(err);
           res.status(400);
@@ -76,8 +78,6 @@ async function deleteSubmission(req, res) {
       console.log(e);
       console.log("Submission not found");
     });
-}
-
-router.route('/targets/:targetId/submissions/:submissionId').delete(deleteSubmission);
+});
 
 module.exports = router;
