@@ -57,24 +57,16 @@ router.post('/', async (req, res) => {
     });
 });
 
-router.delete('/targets/:targetId/submissions/:submissionId', async (req, res) => {
-  await Submission.findById(req.params.submissionId)
-    .then(submission => {
-      if (req.body.user.email == submission.createdByUser || req.body.user.isAdmin) {
-        submission.remove().then(function () {
-          res.status(201).send("Data deleted");
-        }).catch(err => {
-          console.log(err);
-          res.status(400);
-          res.send("Removing submission failed.");
-        });
-      } else {
-        res.status(403);
-        res.send("Forbidden");
-      }
+router.delete('/targets/:targetId/user/:userName', async (req, res) => {
+  await Submission.find({ targetId: req.params.targetId, createdByUser: req.params.userName })
+    .then(submission => submission.remove())
+    .then(() => {
+      res.status(201).send("Data deleted");
+    }, (err) => {
+      console.error(err);
+      res.status(500).send("Removing submission failed.");
     }).catch(e => {
-      res.status(400);
-      res.send("BadRequest - Submission not found");
+      res.status(404).send("BadRequest - Submission not found");
       console.log(e);
       console.log("Submission not found");
     });

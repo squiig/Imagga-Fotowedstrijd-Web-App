@@ -38,4 +38,20 @@ router.post('/', upload.single('image'), async function (req, res) {
     });
 });
 
+/* DELETE submission for currently authenticated user. */
+router.delete('/target/:targetId/submission', async function (req, res) {
+  const url = `http://submissionservice:${process.env.PORT}/targets/${req.params.targetId}/user/${req.user.email}`;
+  await fetch(url, {
+    method: 'DELETE'
+  })
+    .then(response => response.text())
+    .then(msg => {
+      res.status(200).json(msg);
+    }).catch(err => {
+      const msg = `Could not delete image for target id: ${req.params.targetId}. Error: ${err}`;
+      console.error(msg);
+      res.status(500).json({ message: msg, error: err });
+    });
+});
+
 module.exports = router;
