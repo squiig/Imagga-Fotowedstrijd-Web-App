@@ -3,12 +3,17 @@ const router = express.Router();
 const mongoose = require('mongoose')
 const User = mongoose.model('User')
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
+const saltRounds = 10;
 
 router.post('/register', async function (req, res) {
   try {
+
+    const hash = await bcrypt.hash(req.body.password, saltRounds);
+
     const user = new User({
       email: req.body.email,
-      password: req.body.password
+      passwordHash: hash
     })
 
     await user.save()
@@ -32,8 +37,8 @@ router.post('/login', async function (req, res) {
       res.status(400).send("Invalid email or password");
       return;
     }
-    const isValid = req.body.password === user.password;
-    if (!isValid) {
+    const match = await bcrypt.compare(req.body.password, user.passwordHash);
+    if (!match) {
       res.status(400).send("Invalid email or password");
       return;
     }
