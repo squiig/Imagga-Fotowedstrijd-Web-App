@@ -17,7 +17,7 @@ router.post('/', async (req, res) => {
     score: 0
   });
 
-  await Target.findById(req.body.targetId)
+  await Target.findById(req.body.targetId).exec()
     .then(async (target) => {
       if (!target) throw { message: `Target with id:${req.body.targetId} could not be found.`, code: 404 };
 
@@ -51,15 +51,15 @@ router.post('/', async (req, res) => {
         });
         return res.status(400).send(errors);
       }
+      console.error(error);
       res.status(500).send("Saving submission failed.");
     });
 });
 
 /** DELETE a user's submission on a given target. */
 router.delete('/targets/:targetId/user/:userName', async (req, res) => {
-  await Submission.find({ targetId: req.params.targetId, createdByUser: req.params.userName })
-    .then(submission => submission.remove())
-    .then(() => {
+  await Submission.findOneAndDelete({ targetId: req.params.targetId, createdByUser: req.params.userName }).exec()
+    .then((submission) => {
       res.status(200).send("Data deleted");
     }, (err) => {
       console.error(err);
@@ -73,9 +73,8 @@ router.delete('/targets/:targetId/user/:userName', async (req, res) => {
 
 /** DELETE all submissions for a given target. */
 router.delete('/targets/:targetId', async (req, res) => {
-  await Submission.find({ targetId: req.params.targetId })
-    .then(submission => submission.remove())
-    .then(() => {
+  await Submission.findOneAndDelete({ targetId: req.params.targetId }).exec()
+    .then((submission) => {
       res.status(200).send("All target submissions deleted for target id: " + req.params.targetId);
     }, (err) => {
       console.error(err);
@@ -89,9 +88,8 @@ router.delete('/targets/:targetId', async (req, res) => {
 
 /* DELETE all submissions for a given user. */
 router.delete('/user/:userName', async (req, res) => {
-  await Submission.find({ createdByUser: req.params.userName })
-    .then(submission => submission.remove())
-    .then(() => {
+  await Submission.findOneAndDelete({ createdByUser: req.params.userName }).exec()
+    .then((submission) => {
       res.status(200).send("All submissions deleted for user: " + req.params.userName);
     }, (err) => {
       console.error(err);
