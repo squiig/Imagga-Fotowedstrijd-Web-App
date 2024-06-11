@@ -45,13 +45,10 @@ router.delete('/delete/:id', async function (req, res) {
   const jsonData = JSON.stringify(dataToSend);
   const response = await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
     method: 'DELETE',
-    headers: {
-      'Content-Type': 'application/json'
-    },
     body: jsonData
   })
     .then(response => {
-      res.status(200).json(response);
+      res.status(200).send(response);
     }).catch(err => {
       const msg = `Could not delete target. Error: ${err}`;
       console.error(msg);
