@@ -59,7 +59,7 @@ function generateToken(user) {
     userId: user.id
   }
   const privateKey = process.env.PRIVATE_KEY || "SECRET"
-  return jwt.sign(payload, privateKey)
+  return jwt.sign(payload, privateKey, { expiresIn: '1h' })
 }
 
 module.exports = router
