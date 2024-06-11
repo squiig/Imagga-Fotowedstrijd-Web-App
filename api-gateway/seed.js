@@ -22,20 +22,24 @@ const seedUsers = async () => {
 
   try {
     // Remove any existing users
-    console.log('Deleting existing users...');
+    // console.log('Deleting existing users...');
 
-    await User.deleteMany({}).exec()
-      .then((response) => {
-        console.log(`Removed ${response.deletedCount} existing users.`);
-      })
-      .catch((err) => {
-        console.error('FAILED to delete users!', err);
-        throw err;
-      });
+    // await User.deleteMany({}).exec()
+    //   .then((response) => {
+    //     console.log(`Removed ${response.deletedCount} existing users.`);
+    //   })
+    //   .catch((err) => {
+    //     console.error('FAILED to delete users!', err);
+    //     throw err;
+    //   });
 
     // Create new users
     console.log('Seeding new users...');
     for (const template of templates) {
+      if (await User.findOne({ email: template.email }).exec()) {
+        console.log('User already exists, skipping seeding of:', template.email);
+        continue;
+      }
       await new User(template).save()
         .then((response) => {
           console.log('User seeded successfully:', response);
