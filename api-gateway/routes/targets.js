@@ -61,7 +61,7 @@ router.delete('/delete/:id', async function (req, res) {
 
 /* DELETE all targets for a given user. */
 router.delete('/user/:userName/targets', checkRole(['admin']), async function (req, res) {
-  const user = User.findOne({ email: req.params.userName }).exec();
+  const user = await User.findOne({ email: req.params.userName }).exec();
   if (!user) {
     res.status(404).send("User not found.");
     return;
