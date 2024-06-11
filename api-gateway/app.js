@@ -8,6 +8,7 @@ mongoose.connect(mongoUri)
   .catch((err) => console.error("Error connecting to MongoDB:", err));
 
 const passport = require('./auth/passport.js');
+const checkRole = require('./auth/authorization.js');
 
 const submissionsRouter = require('./routes/submissions');
 const targetsRouter = require('./routes/targets');
@@ -21,8 +22,8 @@ app.use(express.json());
 app.use(passport.initialize());
 
 app.use('/users', authcRouter);
-app.use('/submissions', passport.authenticate('jwt', { session: false }), submissionsRouter);
-app.use('/targets', passport.authenticate('jwt', { session: false }), targetsRouter);
-app.use('/read', passport.authenticate('jwt', { session: false }), readRouter);
+app.use('/submissions', passport.authenticate('jwt', { session: false }), checkRole(['user', 'admin']), submissionsRouter);
+app.use('/targets', passport.authenticate('jwt', { session: false }), checkRole(['user', 'admin']), targetsRouter);
+app.use('/read', passport.authenticate('jwt', { session: false }), checkRole(['user', 'admin']), readRouter);
 
 module.exports = app;
