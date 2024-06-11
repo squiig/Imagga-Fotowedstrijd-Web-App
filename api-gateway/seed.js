@@ -34,7 +34,6 @@ const seedUsers = async () => {
     // Create new users
     console.log('Seeding new users...');
     for (const template of templates) {
-      const user = new User(userData);
       await new User(template).save()
         .then((response) => {
           console.log('User seeded successfully:', response);
