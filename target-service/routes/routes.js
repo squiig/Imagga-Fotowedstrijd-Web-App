@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
-const Target = mongoose.model('Target')
+const Target = require('../models/target');
 const publisher = require('../mqtt/publisher');
 
 // Connect to MongoDB (replace with your connection string)
@@ -65,6 +65,23 @@ router.delete('/delete/:id', async (req, res) => {
       res.status(500).send("Deleting target failed.")
     }));
 
+});
+
+
+
+/* DELETE all targets for a given user. */
+router.delete('/user/:userId/targets', async (req, res) => {
+  await Target.deleteMany({ user_id: req.params.userId }).exec()
+    .then(() => {
+      res.status(200).send("All targets deleted for user: " + req.params.userId);
+    }, (err) => {
+      console.error(err);
+      res.status(500).send("Removing targets failed.");
+    }).catch(e => {
+      res.status(404).send("BadRequest - Target not found");
+      console.log(e);
+      console.log("No targets found for user: " + req.params.userId);
+    });
 });
 
 

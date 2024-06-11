@@ -57,11 +57,12 @@ router.post('/', async (req, res) => {
     });
 });
 
+/** DELETE a user's submission on a given target. */
 router.delete('/targets/:targetId/user/:userName', async (req, res) => {
   await Submission.find({ targetId: req.params.targetId, createdByUser: req.params.userName })
     .then(submission => submission.remove())
     .then(() => {
-      res.status(201).send("Data deleted");
+      res.status(200).send("Data deleted");
     }, (err) => {
       console.error(err);
       res.status(500).send("Removing submission failed.");
@@ -69,6 +70,38 @@ router.delete('/targets/:targetId/user/:userName', async (req, res) => {
       res.status(404).send("BadRequest - Submission not found");
       console.log(e);
       console.log("Submission not found");
+    });
+});
+
+/** DELETE all submissions for a given target. */
+router.delete('/targets/:targetId', async (req, res) => {
+  await Submission.find({ targetId: req.params.targetId })
+    .then(submission => submission.remove())
+    .then(() => {
+      res.status(200).send("All target submissions deleted for target id: " + req.params.targetId);
+    }, (err) => {
+      console.error(err);
+      res.status(500).send("Removing submissions failed.");
+    }).catch(e => {
+      res.status(404).send("BadRequest - Submission not found");
+      console.log(e);
+      console.log("No submissions found for target id: " + req.params.targetId);
+    });
+});
+
+/* DELETE all submissions for a given user. */
+router.delete('/user/:userName', async (req, res) => {
+  await Submission.find({ createdByUser: req.params.userName })
+    .then(submission => submission.remove())
+    .then(() => {
+      res.status(200).send("All submissions deleted for user: " + req.params.userName);
+    }, (err) => {
+      console.error(err);
+      res.status(500).send("Removing submissions failed.");
+    }).catch(e => {
+      res.status(404).send("BadRequest - Submission not found");
+      console.log(e);
+      console.log("No submissions found for user: " + req.params.userName);
     });
 });
 
