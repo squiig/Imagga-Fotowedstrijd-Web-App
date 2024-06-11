@@ -43,17 +43,16 @@ router.delete('/delete/:id', async function (req, res) {
     uid: req.user._id
   };
   const jsonData = JSON.stringify(dataToSend);
-  const response = await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
+  await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
     method: 'DELETE',
     body: jsonData
-  })
-    .then(response => {
-      res.status(200).send(response);
-    }).catch(err => {
-      const msg = `Could not delete target. Error: ${err}`;
-      console.error(msg);
-      res.status(500).json({ message: msg, error: err });
-    });
+  }).then(response => {
+    res.status(200).send(response);
+  }).catch(err => {
+    const msg = `Could not delete target. Error: ${err}`;
+    console.error(msg);
+    res.status(500).json({ message: msg, error: err });
+  });
 });
 
 /* DELETE all targets for a given user. */

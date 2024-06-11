@@ -47,7 +47,7 @@ router.delete('/delete/:id', async (req, res) => {
     return res;
   }
   if (target.user_id != req.body.uid) {
-    res.status(401).send("Not authorized");
+    res.status(403).send("Not authorized");
     return res;
   }
   (await Target.deleteOne({ _id: req.params.id })
@@ -56,8 +56,7 @@ router.delete('/delete/:id', async (req, res) => {
         publisher.publishDirectExchange({ 'id': req.params.id }, "direct_target", "delete")
         res.status(200).send("Target deleted successfully.");
       } else {
-        ;
-        res.status(400).send("Deleting target failed.");
+        throw new Error("Deleting was not acknowledged");
       }
     })
     .catch(err => {
