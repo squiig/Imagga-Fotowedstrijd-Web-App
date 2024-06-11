@@ -17,16 +17,14 @@ router.post('/', async (req, res) => {
     score: 0
   });
 
-  const time = new Date();
-  const target = await Target.findById(submission.targetId).exec();
-  if (target.endtime < time) {
-    res.status(400).send("Target is already finished");
-    return;
-  }
-
-  await Target.findById(submission.targetId)
+  await Target.findById(req.body.targetId)
     .then(async (target) => {
-      if (!target) throw { message: `Target with id:${submission.targetId} could not be found.`, code: 400 };
+      if (!target) throw { message: `Target with id:${req.body.targetId} could not be found.`, code: 404 };
+
+      const time = new Date();
+      if (target.endtime < time) {
+        throw { message: "Target is already finished", code: 400 };
+      }
 
       //get imagescore and timescore
       return await Promise.all([
