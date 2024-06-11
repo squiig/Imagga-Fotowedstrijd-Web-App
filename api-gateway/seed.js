@@ -1,6 +1,8 @@
 const invokedFromCli = require.main === module;
 
 const seedUsers = async () => {
+  console.log('Starting user seeder...');
+
   const User = require('./models/user');
   const bcrypt = require('bcrypt');
   const saltRounds = 10;
