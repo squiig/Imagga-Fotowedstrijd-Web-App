@@ -71,8 +71,12 @@ router.delete('/delete/:id', async (req, res) => {
 /* DELETE all targets for a given user. */
 router.delete('/user/:userId/targets', async (req, res) => {
   await Target.deleteMany({ user_id: req.params.userId }).exec()
-    .then(() => {
-      res.status(200).send("All targets deleted for user: " + req.params.userId);
+    .then((deleteResult) => {
+      if (deleteResult.deletedCount <= 0) {
+        res.status(404).send("No targets found for user: " + req.params.userId);
+        return;
+      }
+      res.status(200).send(`${deleteResult.deletedCount} targets deleted for user:` + req.params.userId);
     }, (err) => {
       console.error(err);
       res.status(500).send("Removing targets failed.");

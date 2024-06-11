@@ -24,7 +24,8 @@ const targetSchema = new mongoose.Schema({
   },
   imageData: {
     type: String,
-    required: true
+    required: true,
+    unique: false
   }
 });
 
