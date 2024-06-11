@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const router = express.Router();
 const upload = multer();
-const checkRole = require('../middleware/auth');
+const checkRole = require('../auth/authorization');
 
 /* POST new submission. */
 router.post('/', upload.single('image'), async function (req, res) {

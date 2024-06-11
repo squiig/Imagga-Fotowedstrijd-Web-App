@@ -3,7 +3,7 @@ const multer = require('multer');
 const router = express.Router();
 const upload = multer();
 const User = require('../models/user');
-const checkRole = require('../auth/authorization.js');
+const checkRole = require('../auth/authorization');
 
 router.post('/', upload.single('image'), async function (req, res) {
 

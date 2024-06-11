@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const checkRole = require('../middleware/auth');
+const checkRole = require('../auth/authorization');
 const User = require('../models/user');
 
 router.get('/targetbyid', async function (req, res) {
