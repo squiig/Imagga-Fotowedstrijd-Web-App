@@ -41,10 +41,9 @@ router.get('/submissionsbyid/:id', async function (req, res) {
 
 /** GET all users. */
 router.get('/users', checkRole(['admin']), async function (req, res) {
-  await User.find({})
-    .then(result => result.json())
-    .then(json => {
-      res.status(200).send(json);
+  await User.find({}).exec()
+    .then(users => {
+      res.status(200).send(users);
     }).catch(err => {
       console.error(err);
       res.status(500).send(err);
