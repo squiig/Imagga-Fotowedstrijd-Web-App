@@ -10,7 +10,6 @@ const timeScore = require('../services/timeScore');
 
 router.post('/', async (req, res) => {
 
-
   const submission = new Submission({
     targetId: req.body.targetId,
     image: req.body.image,
@@ -18,20 +17,22 @@ router.post('/', async (req, res) => {
     score: 0
   });
 
-  await Target.findById(submission.targetId)
-    .then(async function (target) {
-      if (!target)
-        throw { message: `Target with id:${submission.targetId} could not be found.`, code: 400 };
-      else {
+  await Target.findById(req.body.targetId).exec()
+    .then(async (target) => {
+      if (!target) throw { message: `Target with id:${req.body.targetId} could not be found.`, code: 404 };
 
-        //get imagescore and timescore
-        return await Promise.all([
-          compareImage.compareImage(target, submission.image),
-          timeScore(target)])
-          .then(function (resultArray) {
-            return resultArray[0] + resultArray[1]
-          })
+      const time = new Date();
+      if (target.endtime < time) {
+        throw { message: "Target is already finished", code: 400 };
       }
+
+      //get imagescore and timescore
+      return await Promise.all([
+        compareImage.compareImage(target, submission.image),
+        timeScore(target)
+      ]).then(function (resultArray) {
+        return resultArray[0] + resultArray[1]
+      });
     })
     .then((score) => {
       submission.score = score
@@ -50,34 +51,54 @@ router.post('/', async (req, res) => {
         });
         return res.status(400).send(errors);
       }
+      console.error(error);
       res.status(500).send("Saving submission failed.");
     });
 });
 
-async function deleteSubmission(req, res) {
-  await Submission.findById(req.params.submissionId)
-    .then(submission => {
-      if (req.body.user.email == submission.createdByUser || req.body.user.isAdmin) {
-        submission.remove().then(function () {
-          res.status(201);
-          res.send("Data deleted");
-        }).catch(err => {
-          console.log(err);
-          res.status(400);
-          res.send("Removing submission failed.");
-        });
-      } else {
-        res.status(403);
-        res.send("Forbidden");
-      }
+/** DELETE a user's submission on a given target. */
+router.delete('/targets/:targetId/user/:userName', async (req, res) => {
+  await Submission.findOneAndDelete({ targetId: req.params.targetId, createdByUser: req.params.userName }).exec()
+    .then((submission) => {
+      res.status(200).send("Data deleted");
+    }, (err) => {
+      console.error(err);
+      res.status(500).send("Removing submission failed.");
     }).catch(e => {
-      res.status(400);
-      res.send("BadRequest - Submission not found");
+      res.status(404).send("BadRequest - Submission not found");
       console.log(e);
       console.log("Submission not found");
     });
-}
+});
 
-router.route('/targets/:targetId/submissions/:submissionId').delete(deleteSubmission);
+/** DELETE all submissions for a given target. */
+router.delete('/targets/:targetId', async (req, res) => {
+  await Submission.findOneAndDelete({ targetId: req.params.targetId }).exec()
+    .then((submission) => {
+      res.status(200).send("All target submissions deleted for target id: " + req.params.targetId);
+    }, (err) => {
+      console.error(err);
+      res.status(500).send("Removing submissions failed.");
+    }).catch(e => {
+      res.status(404).send("BadRequest - Submission not found");
+      console.log(e);
+      console.log("No submissions found for target id: " + req.params.targetId);
+    });
+});
+
+/* DELETE all submissions for a given user. */
+router.delete('/user/:userName', async (req, res) => {
+  await Submission.findOneAndDelete({ createdByUser: req.params.userName }).exec()
+    .then((submission) => {
+      res.status(200).send("All submissions deleted for user: " + req.params.userName);
+    }, (err) => {
+      console.error(err);
+      res.status(500).send("Removing submissions failed.");
+    }).catch(e => {
+      res.status(404).send("BadRequest - Submission not found");
+      console.log(e);
+      console.log("No submissions found for user: " + req.params.userName);
+    });
+});
 
 module.exports = router;

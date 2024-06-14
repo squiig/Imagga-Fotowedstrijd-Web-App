@@ -24,5 +24,31 @@ router.get('/active', async function (req, res) {
   res.json(targets);
 });
 
+/* GET inactive targets listing. */
+router.get('/inactive', async function (req, res) {
+  const targets = await Target.find({
+    "$or": [
+      {
+        "starttime": {
+          $gt: new Date()
+        }
+      },
+      {
+        "endtime": {
+          $lt: new Date()
+        }
+      }
+    ]
+  });
+
+  res.json(targets);
+});
+
+/* GET all targets. */
+router.get('/', async function (req, res) {
+  const targets = await Target.find({});
+  res.json(targets);
+});
+
 
 module.exports = router;
