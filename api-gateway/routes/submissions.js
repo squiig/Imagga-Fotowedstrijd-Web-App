@@ -3,6 +3,8 @@ const multer = require('multer');
 const router = express.Router();
 const upload = multer();
 const checkRole = require('../auth/authorization');
+const mongoose = require('mongoose');
+const User = require('../models/user');
 
 /* POST new submission. */
 router.post('/', upload.single('image'), async function (req, res) {
@@ -72,8 +74,27 @@ router.delete('/target/:targetId', checkRole(['admin']), async function (req, re
 });
 
 /* DELETE all submissions for a given user. */
-router.delete('/user/:userName', checkRole(['admin']), async function (req, res) {
-  const url = `http://submissionservice:${process.env.PORT}/user/${req.params.userName}`;
+router.delete('/user/:user', checkRole(['admin']), async function (req, res) {
+  let userId;
+  try {
+    if (mongoose.Types.ObjectId.isValid(req.params.user)) {
+      userId = req.params.user;
+    } else {
+      await User.findOne({ email: req.params.user }).then((user) => {
+        userId = user._id;
+      });
+    }
+  } catch (err) {
+    res.status(404).send("User not found. Please supply a valid user id or email.");
+    return;
+  }
+
+  if (!userId) {
+    res.status(404).send("User not found.");
+    return;
+  }
+
+  const url = `http://submissionservice:${process.env.PORT}/user/${userId}`;
   await fetch(url, {
     method: 'DELETE'
   })

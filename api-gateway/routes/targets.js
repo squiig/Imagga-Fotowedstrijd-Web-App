@@ -57,20 +57,27 @@ router.delete('/delete/:id', async function (req, res) {
 });
 
 /* DELETE all targets for a given user, by email or id. */
-router.delete('/user/:user/targets', checkRole(['admin']), async function (req, res) {
-  let user;
+router.delete('/user/:user', checkRole(['admin']), async function (req, res) {
+  let userId;
   try {
     if (mongoose.Types.ObjectId.isValid(req.params.user)) {
-      user = await User.findById(req.params.user);
+      userId = req.params.user;
     } else {
-      user = await User.findOne({ email: req.params.user });
+      await User.findOne({ email: req.params.user }).then((user) => {
+        userId = user._id;
+      });
     }
   } catch (err) {
+    res.status(404).send("User not found. Please supply a valid user id or email.");
+    return;
+  }
+
+  if (!userId) {
     res.status(404).send("User not found.");
     return;
   }
 
-  const url = `http://targetservice:${process.env.PORT}/user/${user._id}/targets`;
+  const url = `http://targetservice:${process.env.PORT}/user/${userId}`;
   await fetch(url, {
     method: 'DELETE'
   })

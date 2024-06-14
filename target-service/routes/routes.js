@@ -73,13 +73,23 @@ router.delete('/delete/:id', async (req, res) => {
 
 
 /* DELETE all targets for a given user. */
-router.delete('/user/:userId/targets', async (req, res) => {
+router.delete('/user/:userId', async (req, res) => {
+  const targetIds = (await Target.find({ user_id: req.params.userId })).map(target => target._id);
+  if (targetIds.length == 0) {
+    res.status(200).send("No targets found for user: " + req.params.userId);
+    return res;
+  }
   await Target.deleteMany({ user_id: req.params.userId }).exec()
     .then((deleteResult) => {
-      if (deleteResult.deletedCount <= 0) {
-        res.status(404).send("No targets found for user: " + req.params.userId);
+      if (deleteResult.deletedCount == 0) {
+        res.status(404).send("No targets deleted for user: " + req.params.userId);
         return;
       }
+
+      for (const targetId of targetIds) {
+        publisher.publishDirectExchange({ 'id': targetId }, "direct_target", "delete");
+      }
+
       res.status(200).send(`${deleteResult.deletedCount} targets deleted for user:` + req.params.userId);
     }, (err) => {
       console.error(err);
