@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const checkRole = require('../auth/authorization');
 const User = require('../models/user');
+const createError = require('http-errors');
 
 router.get('/targetbyid', async function (req, res) {
 
@@ -9,6 +10,9 @@ router.get('/targetbyid', async function (req, res) {
     method: 'GET',
   });
 
+  if (!response.ok) {
+    throw createError(response.status, response.statusText, { body: await response.text() });
+  }
   const result = await response.json();
   res.status(response.status).json(result);
 });
@@ -16,8 +20,11 @@ router.get('/targetbyid', async function (req, res) {
 router.get('/active', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/active", {
     method: 'GET'
-  }).then(result => {
-    return result.json();
+  }).then(async (response) => {
+    if (!response.ok) {
+      throw createError(response.status, response.statusText, { body: await response.text() });
+    }
+    return response.json();
   }).then(json => {
     res.status(200).send(json);
   }).catch(err => {
@@ -29,8 +36,11 @@ router.get('/active', async function (req, res) {
 router.get('/submissionsbyid/:id', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/submissions/get/" + req.params.id + "/" + req.user._id, {
     method: 'GET'
-  }).then(result => {
-    return result.json();
+  }).then(async (response) => {
+    if (!response.ok) {
+      throw createError(response.status, response.statusText, { body: await response.text() });
+    }
+    return response.json();
   }).then(json => {
     res.status(200).send(json);
   }).catch(err => {
@@ -55,7 +65,12 @@ router.get('/inactive', checkRole(['admin']), async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/inactive", {
     method: 'GET'
   })
-    .then(result => result.json())
+    .then(async (response) => {
+      if (!response.ok) {
+        throw createError(response.status, response.statusText, { body: await response.text() });
+      }
+      return response.json();
+    })
     .then(json => {
       res.status(200).send(json);
     }).catch(err => {
@@ -69,7 +84,12 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets", {
     method: 'GET'
   })
-    .then(result => result.json())
+    .then(async (response) => {
+      if (!response.ok) {
+        throw createError(response.status, response.statusText, { body: await response.text() });
+      }
+      return response.json();
+    })
     .then(json => {
       res.status(200).send(json);
     }).catch(err => {

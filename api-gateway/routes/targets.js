@@ -4,6 +4,7 @@ const router = express.Router();
 const upload = multer();
 const User = require('../models/user');
 const checkRole = require('../auth/authorization');
+const mongoose = require('mongoose');
 
 router.post('/', upload.single('image'), async function (req, res) {
 
@@ -55,14 +56,28 @@ router.delete('/delete/:id', async function (req, res) {
   });
 });
 
-/* DELETE all targets for a given user. */
-router.delete('/user/:userName/targets', checkRole(['admin']), async function (req, res) {
-  const user = await User.findOne({ email: req.params.userName }).exec();
-  if (!user) {
+/* DELETE all targets for a given user, by email or id. */
+router.delete('/user/:user', checkRole(['admin']), async function (req, res) {
+  let userId;
+  try {
+    if (mongoose.Types.ObjectId.isValid(req.params.user)) {
+      userId = req.params.user;
+    } else {
+      await User.findOne({ email: req.params.user }).then((user) => {
+        userId = user._id;
+      });
+    }
+  } catch (err) {
+    res.status(404).send("User not found. Please supply a valid user id or email.");
+    return;
+  }
+
+  if (!userId) {
     res.status(404).send("User not found.");
     return;
   }
-  const url = `http://targetservice:${process.env.PORT}/user/${user._id}/targets`;
+
+  const url = `http://targetservice:${process.env.PORT}/user/${userId}`;
   await fetch(url, {
     method: 'DELETE'
   })
@@ -70,7 +85,7 @@ router.delete('/user/:userName/targets', checkRole(['admin']), async function (r
     .then(msg => {
       res.status(200).json(msg);
     }).catch(err => {
-      const msg = `Could not delete all targets for username: ${req.params.userName}. Error: ${err}`;
+      const msg = `Could not delete all targets for user: ${req.params.user}. Error: ${err}`;
       console.error(msg);
       res.status(500).json({ message: msg, error: err });
     });

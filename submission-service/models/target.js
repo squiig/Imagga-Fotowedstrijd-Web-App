@@ -29,6 +29,9 @@ const targetSchema = new mongoose.Schema({
   }
 });
 
+/* Makes this combination unique, so this is used as a form of validation (besides just indexing) */
+targetSchema.index({ user_id: 1, imageData: 1 }, { unique: true });
+
 const Target = mongoose.model('Target', targetSchema);
 
 module.exports = Target;
