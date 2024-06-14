@@ -4,7 +4,38 @@ const checkRole = require('../auth/authorization');
 const User = require('../models/user');
 const createError = require('http-errors');
 
-router.get('/targetbyid', async function (req, res) {
+/**
+ * @openapi
+ * /targets/user:
+ *   get:
+ *     summary: Retrieve targets by current user id
+ *     description:
+ *     responses:
+ *       200:
+ *         description: A list of targets
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   user_id:
+ *                     type: integer
+ *                     example: 1
+ *                   starttime:
+ *                     type: date
+ *                     example: 1/1/2000
+ *                   endtime:
+ *                     type: date
+ *                     example: 1/1/2000
+ *                   description:
+ *                     type: string
+ *                     example: Some description
+ *                   imageData:
+ *                     type: string
+ */
+router.get('/targets/user', async function (req, res) {
 
   const response = await fetch("http://readservice:" + process.env.PORT + "/targets/get/" + req.user._id, {
     method: 'GET',
@@ -16,7 +47,37 @@ router.get('/targetbyid', async function (req, res) {
   const result = await response.json();
   res.status(response.status).json(result);
 });
-
+/**
+ * @openapi
+ * /active:
+ *   get:
+ *     summary: Retrieve targets by current user id
+ *     description:
+ *     responses:
+ *       200:
+ *         description: A list of targets
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   user_id:
+ *                     type: integer
+ *                     example: 1
+ *                   starttime:
+ *                     type: date
+ *                     example: 1/1/2000
+ *                   endtime:
+ *                     type: date
+ *                     example: 1/1/2000
+ *                   description:
+ *                     type: string
+ *                     example: Some description
+ *                   imageData:
+ *                     type: string
+ */
 router.get('/active', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/active", {
     method: 'GET'
