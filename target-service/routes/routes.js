@@ -12,6 +12,10 @@ mongoose.connect(mongoUri)
 
 
 router.post('/upload', async (req, res) => {
+  if (await Target.findOne({ imageData: req.body.imageData })) {
+    return res.status(409).send("Aborting: Target of this image already exists");
+  }
+
   let newTarget = new Target({
     user_id: req.body.user,
     starttime: req.body.additionalString.starttime,
