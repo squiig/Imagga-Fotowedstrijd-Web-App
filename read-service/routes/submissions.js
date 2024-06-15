@@ -21,7 +21,7 @@ router.get('/get/:id/:uid', async (req, res) => {
 });
 
 /* GET score of target. */
-router.get('/score/:id/:uid', async (req, res) => {
+router.get('/target/user/:id/:uid', async (req, res) => {
   let target = await Target.findOne({ _id: req.params.id })
   if (target == null) {
     res.status(404).send("Target not found.");
@@ -36,20 +36,5 @@ router.get('/score/:id/:uid', async (req, res) => {
   res.json(submission)
 });
 
-/* GET score of target. */
-router.get('/scores/:id/:uid', async (req, res) => {
-  let target = await Target.findOne({ _id: req.params.id })
-  if (target == null) {
-    res.status(404).send("Target not found.");
-    return res;
-  }
-  if (target.user_id != req.params.uid) {
-    res.status(403).send("Not authorized");
-    return res;
-  }
-
-  let submission = await Submission.find({ targetId: req.params.id}, 'createdByUser image score')
-  res.json(submission)
-});
 
 module.exports = router;
