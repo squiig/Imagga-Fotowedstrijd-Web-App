@@ -98,4 +98,44 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
     });
 });
 
+/** GET scrore for target. */
+router.get('/score/:id', async function (req, res) {
+  await fetch("http://readservice:" + process.env.PORT + "/submissions/score/" + req.params.id + "/" + req.user._id, {
+    method: 'GET'
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw createError(response.status, response.statusText, { body: await response.text() });
+      }
+      return response.json();
+    })
+    .then(json => {
+      res.status(200).send(json);
+    }).catch(err => {
+      console.error(err);
+      res.status(500).send(err);
+    });
+});
+
+/** GET scores for target. */
+router.get('/scores/:id', async function (req, res) {
+  await fetch("http://readservice:" + process.env.PORT + "/submissions/scores/" + req.params.id + "/" + req.user._id, {
+    method: 'GET'
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw createError(response.status, response.statusText, { body: await response.text() });
+      }
+      return response.json();
+    })
+    .then(json => {
+      res.status(200).send(json);
+    }).catch(err => {
+      console.error(err);
+      res.status(500).send(err);
+    });
+});
+
+
+
 module.exports = router;

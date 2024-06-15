@@ -43,7 +43,7 @@ router.post('/', upload.single('image'), async function (req, res) {
 
 /* DELETE submission for currently authenticated user. */
 router.delete('/target/:targetId/submission', async function (req, res) {
-  const url = `http://submissionservice:${process.env.PORT}/targets/${req.params.targetId}/user/${req.user.email}`;
+  const url = `http://submissionservice:${process.env.PORT}/targets/${req.params.targetId}/user/${req.user._id}`;
   await fetch(url, {
     method: 'DELETE'
   })

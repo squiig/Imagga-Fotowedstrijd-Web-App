@@ -57,8 +57,8 @@ router.post('/', async (req, res) => {
 });
 
 /** DELETE a user's submission on a given target. */
-router.delete('/targets/:targetId/user/:userName', async (req, res) => {
-  await Submission.findOneAndDelete({ targetId: req.params.targetId, createdByUser: req.params.userName }).exec()
+router.delete('/targets/:targetId/user/:user', async (req, res) => {
+  await Submission.findOneAndDelete({ targetId: req.params.targetId, createdByUser: req.params.user }).exec()
     .then((submission) => {
       if (submission) {
         publisher.publishDirectExchange({ '_id': submission._id }, "direct_submission", "delete");
