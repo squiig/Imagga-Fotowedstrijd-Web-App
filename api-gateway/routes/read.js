@@ -92,6 +92,8 @@ router.get('/targets/user', async function (req, res) {
  *                     example: Some description
  *                   imageData:
  *                     type: string
+ *      404:
+ *         description: resource not found
  *       500:
  *         description: An error occurred
  */
@@ -156,6 +158,8 @@ router.get('/targets/active', async function (req, res) {
  *                   score:
  *                     type: number
  *                     example: 150
+ *        404:
+ *         description: resource not found
  *       500:
  *         description: An error occurred
  */
@@ -368,6 +372,8 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
  *                 score:
  *                   type: number
  *                   example: 150
+ *        404:
+ *         description: resource not found
  *       500:
  *         description: An error occurred
  */
@@ -398,6 +404,50 @@ router.get('/submission/target/:id/user', async function (req, res) {
 });
 
 
+
+/**
+ * @openapi
+ * /submissions/target/{id}/submission:
+ *   get:
+ *     summary: Retrieve x top scores of target.
+ *     produces: application/json
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the target to retrieve the submissions for.
+ *         schema:
+ *         type: string
+ *         example: "5f8d0d55b54764421b7156c2"
+ *         amount: top
+ *         required: true
+ *         description: top amount of submissione to retrieve.
+ *         type: int
+ *         example: "1"
+ *     responses:
+ *       200:
+ *         description: A submission
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 createdByUser:
+ *                   type: string
+ *                   example: "5f8d0d55b54764421b7156c2"
+ *                 image:
+ *                   type: string
+ *                 targetId:
+ *                   type: string
+ *                   example: "5f8d0d55b54764421b7156c2"
+ *                 score:
+ *                   type: number
+ *                   example: 150
+ *        404:
+ *         description: resource not found
+ *       500:
+ *         description: An error occurred
+ */
 
 router.get('/target/:id/submission', async function (req, res) {
   const top = parseInt(req.query.top)

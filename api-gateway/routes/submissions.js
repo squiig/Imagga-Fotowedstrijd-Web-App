@@ -89,6 +89,8 @@ router.post('/', upload.single('image'), async function (req, res) {
  *           application/json:
  *             schema:
  *               type: string
+ *       404:
+ *         description: resource not found
  *       500:
  *         description: An error occurred
  */
@@ -139,6 +141,8 @@ router.delete('/target/:targetId/user', async function (req, res) {
  *           application/json:
  *             schema:
  *               type: string
+ *       404:
+ *         description: resource not found
  *       500:
  *         description: An error occurred
  */
