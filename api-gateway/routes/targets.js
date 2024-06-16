@@ -38,13 +38,13 @@ router.post('/', upload.single('image'), async function (req, res) {
     });
 });
 
-router.delete('/delete/:id', async function (req, res) {
+router.delete('/:id', async function (req, res) {
 
   let dataToSend = {
     uid: req.user._id
   };
   const jsonData = JSON.stringify(dataToSend);
-  await fetch("http://targetservice:" + process.env.PORT + "/delete/" + req.params.id, {
+  await fetch("http://targetservice:" + process.env.PORT + "/" + req.params.id, {
     method: 'DELETE',
     body: jsonData
   }).then(response => {

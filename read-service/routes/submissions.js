@@ -20,4 +20,21 @@ router.get('/get/:id/:uid', async (req, res) => {
   res.json(submission)
 });
 
+/* GET score of target. */
+router.get('/target/:id/user/:uid', async (req, res) => {
+  let target = await Target.findOne({ _id: req.params.id })
+  if (target == null) {
+    res.status(404).send("Target not found.");
+    return res;
+  }
+
+  let submission = await Submission.findOne({ targetId: req.params.id, createdByUser: req.params.uid })
+  if (submission == null) {
+    res.status(404).send("No submission found.");
+    return res;
+  }
+  res.json(submission)
+});
+
+
 module.exports = router;
