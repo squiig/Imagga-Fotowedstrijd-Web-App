@@ -81,7 +81,7 @@ router.get('/targets/user', async function (req, res) {
  *       500:
  *         description: An error occurred
  */
-router.get('/active', async function (req, res) {
+router.get('/targets/active', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/active", {
     method: 'GET'
   }).then(async (response) => {
@@ -135,7 +135,7 @@ router.get('/active', async function (req, res) {
  *       500:
  *         description: An error occurred
  */
-router.get('/submissionsbyid/:id', async function (req, res) {
+router.get('/submissions/target/:id', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/submissions/get/" + req.params.id + "/" + req.user._id, {
     method: 'GET'
   }).then(async (response) => {
@@ -190,7 +190,7 @@ router.get('/users', checkRole(['admin']), async function (req, res) {
 });
 
 /** GET inactive targets. */
-router.get('/inactive', checkRole(['admin']), async function (req, res) {
+router.get('/targets/inactive', checkRole(['admin']), async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/inactive", {
     method: 'GET'
   })
@@ -226,5 +226,26 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
       res.status(500).send(err);
     });
 });
+
+/** GET own submission for target. */
+router.get('/submission/target/:id/user', async function (req, res) {
+  await fetch("http://readservice:" + process.env.PORT + "/submissions/target/" + req.params.id + "/user/" + req.user._id, {
+    method: 'GET'
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw createError(response.status, response.statusText, { body: await response.text() });
+      }
+      return response.json();
+    })
+    .then(json => {
+      res.status(200).send(json);
+    }).catch(err => {
+      console.error(err);
+      res.status(500).send(err);
+    });
+});
+
+
 
 module.exports = router;
