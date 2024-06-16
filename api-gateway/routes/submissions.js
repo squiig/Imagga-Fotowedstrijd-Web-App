@@ -6,7 +6,24 @@ const checkRole = require('../auth/authorization');
 const mongoose = require('mongoose');
 const User = require('../models/user');
 
-/* POST new submission. */
+/**
+ * @openapi
+ * /:
+ *   post:
+ *     summary: Create a new submission.
+ *     produces: application/json
+ *     responses:
+ *       200:
+ *         description: A submission
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: string
+ *       400:
+ *         description: Bad request
+ *       500:
+ *         description: An error occurred
+ */
 router.post('/', upload.single('image'), async function (req, res) {
 
   if (!req.body)
@@ -41,7 +58,30 @@ router.post('/', upload.single('image'), async function (req, res) {
     });
 });
 
-/* DELETE submission for currently authenticated user. */
+/**
+ * @openapi
+ * /target/{targetId}/user:
+ *   delete:
+ *     summary: Delete submission of a given target for currently authenticated user.
+ *     produces: application/json
+ *     parameters:
+ *       - in: path
+ *         name: targetId
+ *         required: true
+ *         description: The ID of the target to delete the submission for.
+ *         schema:
+ *           type: string
+ *           example: "5f8d0d55b54764421b7156c2"
+ *     responses:
+ *       200:
+ *         description: A submission
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: string
+ *       500:
+ *         description: An error occurred
+ */
 router.delete('/target/:targetId/user', async function (req, res) {
   const url = `http://submissionservice:${process.env.PORT}/targets/${req.params.targetId}/user/${req.user._id}`;
   await fetch(url, {
@@ -57,7 +97,30 @@ router.delete('/target/:targetId/user', async function (req, res) {
     });
 });
 
-/* DELETE all submissions for a given target. */
+/**
+ * @openapi
+ * /target/{targetId}:
+ *   delete:
+ *     summary: (admin) Delete all submissions for a given target.
+ *     produces: application/json
+ *     parameters:
+ *       - in: path
+ *         name: targetId
+ *         required: true
+ *         description: The ID of the target to delete the submissions for.
+ *         schema:
+ *           type: string
+ *           example: "5f8d0d55b54764421b7156c2"
+ *     responses:
+ *       200:
+ *         description: A submission
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: string
+ *       500:
+ *         description: An error occurred
+ */
 router.delete('/target/:targetId', checkRole(['admin']), async function (req, res) {
   const url = `http://submissionservice:${process.env.PORT}/targets/${req.params.targetId}`;
   await fetch(url, {
@@ -73,7 +136,32 @@ router.delete('/target/:targetId', checkRole(['admin']), async function (req, re
     });
 });
 
-/* DELETE all submissions for a given user. */
+/**
+ * @openapi
+ * /user/{userId}:
+ *   delete:
+ *     summary: (admin) Delete all submissions for a given user.
+ *     produces: application/json
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         description: The ID of the user to delete the submissions for.
+ *         schema:
+ *           type: string
+ *           example: "5f8d0d55b54764421b7156c2"
+ *     responses:
+ *       200:
+ *         description: A submission
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: string
+ *       404:
+ *         description: User not found
+ *       500:
+ *         description: An error occurred
+ */
 router.delete('/user/:user', checkRole(['admin']), async function (req, res) {
   let userId;
   try {
