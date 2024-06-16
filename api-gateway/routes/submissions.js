@@ -14,7 +14,7 @@ const User = require('../models/user');
  *     produces: application/json
  *     responses:
  *       200:
- *         description: A submission
+ *         description: A message
  *         content:
  *           application/json:
  *             schema:
@@ -74,7 +74,7 @@ router.post('/', upload.single('image'), async function (req, res) {
  *           example: "5f8d0d55b54764421b7156c2"
  *     responses:
  *       200:
- *         description: A submission
+ *         description: A message
  *         content:
  *           application/json:
  *             schema:
@@ -113,7 +113,7 @@ router.delete('/target/:targetId/user', async function (req, res) {
  *           example: "5f8d0d55b54764421b7156c2"
  *     responses:
  *       200:
- *         description: A submission
+ *         description: A message
  *         content:
  *           application/json:
  *             schema:
@@ -152,7 +152,7 @@ router.delete('/target/:targetId', checkRole(['admin']), async function (req, re
  *           example: "5f8d0d55b54764421b7156c2"
  *     responses:
  *       200:
- *         description: A submission
+ *         description: A message
  *         content:
  *           application/json:
  *             schema:
