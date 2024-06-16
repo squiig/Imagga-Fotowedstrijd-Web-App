@@ -5,8 +5,6 @@ const upload = multer();
 const checkRole = require('../auth/authorization');
 const mongoose = require('mongoose');
 const User = require('../models/user');
-const createError = require('http-errors');
-
 /**
  * @openapi
  * /:

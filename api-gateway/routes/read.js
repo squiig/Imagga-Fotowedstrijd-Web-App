@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const checkRole = require('../auth/authorization');
 const User = require('../models/user');
-const createError = require('http-errors');
 
 /**
  * @openapi
