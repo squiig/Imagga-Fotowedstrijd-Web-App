@@ -9,7 +9,7 @@ const createError = require('http-errors');
  * /targets/user:
  *   get:
  *     summary: Retrieve targets by current user id
- *     description:
+ *     produces: application/json
  *     responses:
  *       200:
  *         description: A list of targets
@@ -47,15 +47,16 @@ router.get('/targets/user', async function (req, res) {
   const result = await response.json();
   res.status(response.status).json(result);
 });
+
 /**
  * @openapi
  * /active:
  *   get:
- *     summary: Retrieve targets by current user id
- *     description:
+ *     summary: Retrieve all active targets
+ *     produces: application/json
  *     responses:
  *       200:
- *         description: A list of targets
+ *         description: A list of active targets
  *         content:
  *           application/json:
  *             schema:
@@ -77,6 +78,8 @@ router.get('/targets/user', async function (req, res) {
  *                     example: Some description
  *                   imageData:
  *                     type: string
+ *       500:
+ *         description: An error occurred
  */
 router.get('/active', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/active", {
@@ -94,6 +97,44 @@ router.get('/active', async function (req, res) {
   });
 });
 
+/**
+ * @openapi
+ * /submissionsbyid/{id}:
+ *   get:
+ *     summary: Retrieve all submissions for a given user's target.
+ *     produces: application/json
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the target to retrieve submissions for.
+ *         schema:
+ *           type: string
+ *           example: "5f8d0d55b54764421b7156c2"
+ *     responses:
+ *       200:
+ *         description: A list of submissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   createdByUser:
+ *                     type: string
+ *                     example: "5f8d0d55b54764421b7156c2"
+ *                   image:
+ *                     type: string
+ *                   targetId:
+ *                     type: string
+ *                     example: "5f8d0d55b54764421b7156c2"
+ *                   score:
+ *                     type: number
+ *                     example: 150
+ *       500:
+ *         description: An error occurred
+ */
 router.get('/submissionsbyid/:id', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/submissions/get/" + req.params.id + "/" + req.user._id, {
     method: 'GET'
@@ -110,7 +151,34 @@ router.get('/submissionsbyid/:id', async function (req, res) {
   });
 });
 
-/** GET all users. */
+/**
+ * @openapi
+ * /users:
+ *   get:
+ *     summary: Retrieve all users.
+ *     produces: application/json
+ *     responses:
+ *       200:
+ *         description: A list of users
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   email:
+ *                     type: string
+ *                     example: "test@test.com"
+ *                   passwordHash:
+ *                     type: string
+ *                     example: "Test User"
+ *                   role:
+ *                     type: string
+ *                     example: "user"
+ *       500:
+ *         description: An error occurred
+ */
 router.get('/users', checkRole(['admin']), async function (req, res) {
   await User.find({}).exec()
     .then(users => {

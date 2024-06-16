@@ -5,7 +5,7 @@ const Target = require('../models/target');
 
 
 //TODO: Moet Nog auth op
-/* GET submissions listing. */
+/** GET all submissions for a given user's target. */
 router.get('/get/:id/:uid', async (req, res) => {
   let target = await Target.findOne({ _id: req.params.id })
   if (target == null) {
