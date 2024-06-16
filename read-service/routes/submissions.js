@@ -37,4 +37,31 @@ router.get('/target/:id/user/:uid', async (req, res) => {
 });
 
 
+router.get('/target/:id/top/:value', async (req, res) => {
+
+
+  try {
+    // Find target by ID
+    const target = await Target.findOne({ _id: req.params.id });
+    if (!target) {
+      return res.status(404).send("Target not found.");
+    }
+
+    // Find submissions for the target (consider filtering by user if needed)
+    const submissions = await Submission.find({ targetId: req.params.id })
+      .sort({ score: -1 })
+      .limit(req.params.value); 
+
+    if (!submissions.length) {
+      return res.status(404).send("No submissions found for this target.");
+    }
+
+    res.json(submissions);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Internal server error.");
+  }
+});
+
+
 module.exports = router;
