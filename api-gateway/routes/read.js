@@ -50,7 +50,7 @@ router.get('/targets/user', async function (req, res) {
 
 /**
  * @openapi
- * /active:
+ * /targets/active:
  *   get:
  *     summary: Retrieve all active targets
  *     produces: application/json
@@ -99,7 +99,7 @@ router.get('/targets/active', async function (req, res) {
 
 /**
  * @openapi
- * /submissionsbyid/{id}:
+ * /submissions/target/{id}:
  *   get:
  *     summary: Retrieve all submissions for a given user's target.
  *     produces: application/json
@@ -155,7 +155,7 @@ router.get('/submissions/target/:id', async function (req, res) {
  * @openapi
  * /users:
  *   get:
- *     summary: Retrieve all users.
+ *     summary: (admin) Retrieve all users.
  *     produces: application/json
  *     responses:
  *       200:
@@ -189,7 +189,39 @@ router.get('/users', checkRole(['admin']), async function (req, res) {
     });
 });
 
-/** GET inactive targets. */
+/**
+ * @openapi
+ * /targets/inactive:
+ *   get:
+ *     summary: (admin) Retrieve all inactive targets
+ *     produces: application/json
+ *     responses:
+ *       200:
+ *         description: A list of inactive targets
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   user_id:
+ *                     type: integer
+ *                     example: 1
+ *                   starttime:
+ *                     type: date
+ *                     example: 1/1/2000
+ *                   endtime:
+ *                     type: date
+ *                     example: 1/1/2000
+ *                   description:
+ *                     type: string
+ *                     example: Some description
+ *                   imageData:
+ *                     type: string
+ *       500:
+ *         description: An error occurred
+ */
 router.get('/targets/inactive', checkRole(['admin']), async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets/inactive", {
     method: 'GET'
@@ -208,7 +240,39 @@ router.get('/targets/inactive', checkRole(['admin']), async function (req, res) 
     });
 });
 
-/** GET all targets. */
+/**
+ * @openapi
+ * /targets:
+ *   get:
+ *     summary: (admin) Retrieve all targets
+ *     produces: application/json
+ *     responses:
+ *       200:
+ *         description: A list of targets
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   user_id:
+ *                     type: integer
+ *                     example: 1
+ *                   starttime:
+ *                     type: date
+ *                     example: 1/1/2000
+ *                   endtime:
+ *                     type: date
+ *                     example: 1/1/2000
+ *                   description:
+ *                     type: string
+ *                     example: Some description
+ *                   imageData:
+ *                     type: string
+ *       500:
+ *         description: An error occurred
+ */
 router.get('/targets', checkRole(['admin']), async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/targets", {
     method: 'GET'
@@ -227,7 +291,42 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
     });
 });
 
-/** GET own submission for target. */
+/**
+ * @openapi
+ * /submissions/target/{id}/user:
+ *   get:
+ *     summary: Retrieve current user's submission for a given target.
+ *     produces: application/json
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the target to retrieve the submission for.
+ *         schema:
+ *           type: string
+ *           example: "5f8d0d55b54764421b7156c2"
+ *     responses:
+ *       200:
+ *         description: A submission
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 createdByUser:
+ *                   type: string
+ *                   example: "5f8d0d55b54764421b7156c2"
+ *                 image:
+ *                   type: string
+ *                 targetId:
+ *                   type: string
+ *                   example: "5f8d0d55b54764421b7156c2"
+ *                 score:
+ *                   type: number
+ *                   example: 150
+ *       500:
+ *         description: An error occurred
+ */
 router.get('/submission/target/:id/user', async function (req, res) {
   await fetch("http://readservice:" + process.env.PORT + "/submissions/target/" + req.params.id + "/user/" + req.user._id, {
     method: 'GET'
