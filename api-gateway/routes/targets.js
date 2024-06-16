@@ -46,14 +46,26 @@ router.post('/', upload.single('image'), async function (req, res) {
       'Content-Type': 'application/json'
     },
     body: jsonData
-  }).then(response => response.text())
-    .then(msg => {
-      res.status(200).json(msg);
-    }).catch(err => {
-      const msg = `Could not submit target. Error: ${err}`;
-      console.error(msg);
-      res.status(500).json({ message: msg, error: err });
-    });
+  }).then(async (response) => {
+    if (!response.ok) {
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
+    }
+
+    const data = await response.text();
+    return { data, status: 200 }; 
+  })
+  .then(response => {
+    res.status(response.status).send(response.data);
+  })
+  .catch(err => {
+    if (err.status === 400) {
+      res.status(400).send(err.data);
+    } else {
+      console.error(err);
+      res.status(500).send("Internal server error.");
+    }
+  });
 });
 
 /**
@@ -84,12 +96,25 @@ router.delete('/:id', async function (req, res) {
 
   await fetch("http://targetservice:" + process.env.PORT + "/" + req.params.id + "/" + req.user._id, {
     method: 'DELETE',
-  }).then(response => {
-    res.status(200).send(response);
-  }).catch(err => {
-    const msg = `Could not delete target. Error: ${err}`;
-    console.error(msg);
-    res.status(500).json({ message: msg, error: err });
+  }).then(async (response) => {
+    if (!response.ok) {
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
+    }
+
+    const data = await response.text();
+    return { data, status: 200 }; 
+  })
+  .then(response => {
+    res.status(response.status).send(response.data);
+  })
+  .catch(err => {
+    if (err.status === 404) {
+      res.status(404).send(err.data);
+    } else {
+      console.error(err);
+      res.status(500).send("Internal server error.");
+    }
   });
 });
 
@@ -141,16 +166,26 @@ router.delete('/user/:user', checkRole(['admin']), async function (req, res) {
   const url = `http://targetservice:${process.env.PORT}/user/${userId}`;
   await fetch(url, {
     method: 'DELETE'
-  })
-    .then(response => response.text())
-    .then(msg => {
-      res.status(200).json(msg);
-    }).catch(err => {
-      const msg = `Could not delete all targets for user: ${req.params.user}. Error: ${err}`;
-      console.error(msg);
-      res.status(500).json({ message: msg, error: err });
-    });
-});
+  }).then(async (response) => {
+    if (!response.ok) {
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
+    }
 
+    const data = await response.text();
+    return { data, status: 200 }; 
+  })
+  .then(response => {
+    res.status(response.status).send(response.data);
+  })
+  .catch(err => {
+    if (err.status === 404) {
+      res.status(404).send(err.data);
+    } else {
+      console.error(err);
+      res.status(500).send("Internal server error.");
+    }
+  });
+});
 
 module.exports = router;

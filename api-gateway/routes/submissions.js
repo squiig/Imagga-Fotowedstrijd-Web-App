@@ -5,7 +5,6 @@ const upload = multer();
 const checkRole = require('../auth/authorization');
 const mongoose = require('mongoose');
 const User = require('../models/user');
-
 /**
  * @openapi
  * /:
@@ -47,15 +46,26 @@ router.post('/', upload.single('image'), async function (req, res) {
       'Content-Type': 'application/json'
     },
     body: jsonData
+  }).then(async (response) => {
+    if (!response.ok) {
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
+    }
+
+    const data = await response.text();
+    return { data, status: 200 }; 
   })
-    .then(response => response.text())
-    .then(msg => {
-      res.status(200).json(msg);
-    }).catch(err => {
-      const msg = `Could not submit image for target id: ${req.body.targetId}. Error: ${err}`;
-      console.error(msg);
-      res.status(500).json({ message: msg, error: err });
-    });
+  .then(response => {
+    res.status(response.status).send(response.data);
+  })
+  .catch(err => {
+    if (err.status === 400) {
+      res.status(400).send(err.data);
+    } else {
+      console.error(err);
+      res.status(500).send("Internal server error.");
+    }
+  });
 });
 
 /**
@@ -86,15 +96,26 @@ router.delete('/target/:targetId/user', async function (req, res) {
   const url = `http://submissionservice:${process.env.PORT}/targets/${req.params.targetId}/user/${req.user._id}`;
   await fetch(url, {
     method: 'DELETE'
+  }).then(async (response) => {
+    if (!response.ok) {
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
+    }
+
+    const data = await response.text();
+    return { data, status: 200 }; 
   })
-    .then(response => response.text())
-    .then(msg => {
-      res.status(200).json(msg);
-    }).catch(err => {
-      const msg = `Could not delete image for target id: ${req.params.targetId}. Error: ${err}`;
-      console.error(msg);
-      res.status(500).json({ message: msg, error: err });
-    });
+  .then(response => {
+    res.status(response.status).send(response.data);
+  })
+  .catch(err => {
+    if (err.status === 404) {
+      res.status(404).send(err.data);
+    } else {
+      console.error(err);
+      res.status(500).send("Internal server error.");
+    }
+  });
 });
 
 /**
@@ -125,15 +146,26 @@ router.delete('/target/:targetId', checkRole(['admin']), async function (req, re
   const url = `http://submissionservice:${process.env.PORT}/targets/${req.params.targetId}`;
   await fetch(url, {
     method: 'DELETE'
+  }).then(async (response) => {
+    if (!response.ok) {
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
+    }
+
+    const data = await response.text();
+    return { data, status: 200 }; 
   })
-    .then(response => response.text())
-    .then(msg => {
-      res.status(200).json(msg);
-    }).catch(err => {
-      const msg = `Could not delete all images for target id: ${req.params.targetId}. Error: ${err}`;
-      console.error(msg);
-      res.status(500).json({ message: msg, error: err });
-    });
+  .then(response => {
+    res.status(response.status).send(response.data);
+  })
+  .catch(err => {
+    if (err.status === 404) {
+      res.status(404).send(err.data);
+    } else {
+      console.error(err);
+      res.status(500).send("Internal server error.");
+    }
+  });
 });
 
 /**
@@ -185,15 +217,26 @@ router.delete('/user/:user', checkRole(['admin']), async function (req, res) {
   const url = `http://submissionservice:${process.env.PORT}/user/${userId}`;
   await fetch(url, {
     method: 'DELETE'
+  }).then(async (response) => {
+    if (!response.ok) {
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
+    }
+
+    const data = await response.text();
+    return { data, status: 200 }; 
   })
-    .then(response => response.text())
-    .then(msg => {
-      res.status(200).json(msg);
-    }).catch(err => {
-      const msg = `Could not delete all images for username: ${req.params.userName}. Error: ${err}`;
-      console.error(msg);
-      res.status(500).json({ message: msg, error: err });
-    });
+  .then(response => {
+    res.status(response.status).send(response.data);
+  })
+  .catch(err => {
+    if (err.status === 404) {
+      res.status(404).send(err.data);
+    } else {
+      console.error(err);
+      res.status(500).send("Internal server error.");
+    }
+  });
 });
 
 module.exports = router;
