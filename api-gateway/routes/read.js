@@ -346,5 +346,31 @@ router.get('/submission/target/:id/user', async function (req, res) {
 });
 
 
+router.get('/target/:id/submission', async function (req, res) {
+  const top = parseInt(req.query.top)
+
+  if (isNaN(top) || top <= 0) {
+    return res.status(400).send({ message: "Invalid top filter: must be a positive integer" });
+  }
+
+  await fetch("http://readservice:" + process.env.PORT + "/submissions/target/" + req.params.id + "/top/" + top, {
+    method: 'GET'
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw createError(response.status, response.statusText, { body: await response.text() });
+      }
+      return response.json();
+    })
+    .then(json => {
+      res.status(200).send(json);
+    }).catch(err => {
+      console.error(err);
+      res.status(500).send(err);
+    });
+});
+
+
+
 
 module.exports = router;
