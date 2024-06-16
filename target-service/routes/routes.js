@@ -43,15 +43,17 @@ router.post('/upload', async (req, res) => {
 
 });
 
-router.delete('/:id', async (req, res) => {
-
+router.delete('/:id/:uid', async (req, res) => {
+  console.log("delete")
   let target = await Target.findOne({ _id: req.params.id })
   if (target == null) {
     res.status(404).send("Target not found.");
+    console.log("Target not found.")
     return res;
   }
-  if (target.user_id != req.body.uid) {
+  if (target.user_id != req.params.uid) {
     res.status(403).send("Not authorized");
+    console.log(target.user_id +"Target not authorized." + req.params.uid)
     return res;
   }
   (await Target.deleteOne({ _id: req.params.id })

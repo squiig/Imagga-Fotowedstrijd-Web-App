@@ -103,7 +103,7 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
 
 /** GET own submission for target. */
 router.get('/submission/target/:id/user', async function (req, res) {
-  await fetch("http://readservice:" + process.env.PORT + "/submissions/target/user/" + req.params.id + "/" + req.user._id, {
+  await fetch("http://readservice:" + process.env.PORT + "/submissions/target/" + req.params.id + "/user/" + req.user._id, {
     method: 'GET'
   })
     .then(async (response) => {
