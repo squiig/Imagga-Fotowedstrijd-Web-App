@@ -37,15 +37,30 @@ const createError = require('http-errors');
  */
 router.get('/targets/user', async function (req, res) {
 
-  const response = await fetch("http://readservice:" + process.env.PORT + "/targets/get/" + req.user._id, {
-    method: 'GET',
-  });
+  const url = `http://readservice:${process.env.PORT}/targets/get/${req.user._id}`;
+  await fetch(url, {
+    method: 'GET'
+  }).then(async (response) => {
 
-  if (!response.ok) {
-    throw createError(response.status, response.statusText, { body: await response.text() });
-  }
-  const result = await response.json();
-  res.status(response.status).json(result);
+    if (!response.ok) {
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
+    }
+
+    const data = await response.text();
+    return { data, status: 200 };
+  })
+    .then(response => {
+      res.status(response.status).send(response.data);
+    })
+    .catch(err => {
+      if (err.status === 404) {
+        res.status(404).send(err.data);
+      } else {
+        console.error(err);
+        res.status(500).send("Internal server error.");
+      }
+    });
 });
 
 /**
@@ -86,16 +101,26 @@ router.get('/targets/active', async function (req, res) {
     method: 'GET'
   }).then(async (response) => {
     if (!response.ok) {
-      throw createError(response.status, response.statusText, { body: await response.text() });
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
     }
-    return response.json();
-  }).then(json => {
-    res.status(200).send(json);
-  }).catch(err => {
-    console.error(err);
-    res.status(500).send(err);
-  });
+
+    const data = await response.text();
+    return { data, status: 200 };
+  })
+    .then(response => {
+      res.status(response.status).send(response.data);
+    })
+    .catch(err => {
+      if (err.status === 404) {
+        res.status(404).send(err.data);
+      } else {
+        console.error(err);
+        res.status(500).send("Internal server error.");
+      }
+    });
 });
+
 
 /**
  * @openapi
@@ -140,16 +165,26 @@ router.get('/submissions/target/:id', async function (req, res) {
     method: 'GET'
   }).then(async (response) => {
     if (!response.ok) {
-      throw createError(response.status, response.statusText, { body: await response.text() });
+      const errorData = await response.text();
+      return Promise.reject({ status: response.status, data: errorData });
     }
-    return response.json();
-  }).then(json => {
-    res.status(200).send(json);
-  }).catch(err => {
-    console.error(err);
-    res.status(500).send(err);
-  });
+
+    const data = await response.text();
+    return { data, status: 200 };
+  })
+    .then(response => {
+      res.status(response.status).send(response.data);
+    })
+    .catch(err => {
+      if (err.status === 404) {
+        res.status(404).send(err.data);
+      } else {
+        console.error(err);
+        res.status(500).send("Internal server error.");
+      }
+    });
 });
+
 
 /**
  * @openapi
@@ -228,17 +263,22 @@ router.get('/targets/inactive', checkRole(['admin']), async function (req, res) 
   })
     .then(async (response) => {
       if (!response.ok) {
-        throw createError(response.status, response.statusText, { body: await response.text() });
+        const errorData = await response.text();
+        return Promise.reject({ status: response.status, data: errorData });
       }
-      return response.json();
+
+      const data = await response.text();
+      return { data, status: 200 };
     })
-    .then(json => {
-      res.status(200).send(json);
-    }).catch(err => {
+    .then(response => {
+      res.status(response.status).send(response.data);
+    })
+    .catch(err => {
       console.error(err);
-      res.status(500).send(err);
+      res.status(500).send("Internal server error.");
     });
 });
+
 
 /**
  * @openapi
@@ -279,17 +319,22 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
   })
     .then(async (response) => {
       if (!response.ok) {
-        throw createError(response.status, response.statusText, { body: await response.text() });
+        const errorData = await response.text();
+        return Promise.reject({ status: response.status, data: errorData });
       }
-      return response.json();
+
+      const data = await response.text();
+      return { data, status: 200 };
     })
-    .then(json => {
-      res.status(200).send(json);
-    }).catch(err => {
+    .then(response => {
+      res.status(response.status).send(response.data);
+    })
+    .catch(err => {
       console.error(err);
-      res.status(500).send(err);
+      res.status(500).send("Internal server error.");
     });
 });
+
 
 /**
  * @openapi
@@ -328,22 +373,31 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
  *         description: An error occurred
  */
 router.get('/submission/target/:id/user', async function (req, res) {
-  await fetch("http://readservice:" + process.env.PORT + "/submissions/target/" + req.params.id + "/user/" + req.user._id, {
+  return fetch("http://readservice:" + process.env.PORT + "/submissions/target/" + req.params.id + "/user/" + req.user._id, {
     method: 'GET'
   })
     .then(async (response) => {
       if (!response.ok) {
-        throw createError(response.status, response.statusText, { body: await response.text() });
+        const errorData = await response.text();
+        return Promise.reject({ status: response.status, data: errorData });
       }
-      return response.json();
+
+      const data = await response.text();
+      return { data, status: 200 };
     })
-    .then(json => {
-      res.status(200).send(json);
-    }).catch(err => {
-      console.error(err);
-      res.status(500).send(err);
+    .then(response => {
+      res.status(response.status).send(response.data);
+    })
+    .catch(err => {
+      if (err.status === 404) {
+        res.status(404).send(err.data);
+      } else {
+        console.error(err);
+        res.status(500).send("Internal server error.");
+      }
     });
 });
+
 
 
 router.get('/target/:id/submission', async function (req, res) {
@@ -358,17 +412,26 @@ router.get('/target/:id/submission', async function (req, res) {
   })
     .then(async (response) => {
       if (!response.ok) {
-        throw createError(response.status, response.statusText, { body: await response.text() });
+        const errorData = await response.text();
+        return Promise.reject({ status: response.status, data: errorData });
       }
-      return response.json();
+
+      const data = await response.text();
+      return { data, status: 200 };
     })
-    .then(json => {
-      res.status(200).send(json);
-    }).catch(err => {
-      console.error(err);
-      res.status(500).send(err);
+    .then(response => {
+      res.status(response.status).send(response.data);
+    })
+    .catch(err => {
+      if (err.status === 404) {
+        res.status(404).send(err.data);
+      } else {
+        console.error(err);
+        res.status(500).send("Internal server error.");
+      }
     });
 });
+
 
 
 
