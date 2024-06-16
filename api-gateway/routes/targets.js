@@ -6,6 +6,24 @@ const User = require('../models/user');
 const checkRole = require('../auth/authorization');
 const mongoose = require('mongoose');
 
+/**
+ * @openapi
+ * /:
+ *   post:
+ *     summary: Create a new target.
+ *     produces: application/json
+ *     responses:
+ *       200:
+ *         description: A message
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: string
+ *       400:
+ *         description: Bad request
+ *       500:
+ *         description: An error occurred
+ */
 router.post('/', upload.single('image'), async function (req, res) {
 
 
@@ -38,6 +56,30 @@ router.post('/', upload.single('image'), async function (req, res) {
     });
 });
 
+/**
+ * @openapi
+ * /{id}:
+ *   delete:
+ *     summary: Delete target with given ID.
+ *     produces: application/json
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the target to delete.
+ *         schema:
+ *           type: string
+ *           example: "5f8d0d55b54764421b7156c2"
+ *     responses:
+ *       200:
+ *         description: A message
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: string
+ *       500:
+ *         description: An error occurred
+ */
 router.delete('/:id', async function (req, res) {
 
   let dataToSend = {
@@ -56,7 +98,31 @@ router.delete('/:id', async function (req, res) {
   });
 });
 
-/* DELETE all targets for a given user, by email or id. */
+/**
+ * @openapi
+ * /user/{user}:
+ *   delete:
+ *     summary: (admin) Delete all targets for a given user.
+ *     produces: application/json
+ *     parameters:
+ *       - in: path
+ *         name: user
+ *         required: true
+ *         description: The ID or email of the user to delete the submissions for.
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: A message
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: string
+ *       404:
+ *         description: User not found
+ *       500:
+ *         description: An error occurred
+ */
 router.delete('/user/:user', checkRole(['admin']), async function (req, res) {
   let userId;
   try {
