@@ -41,13 +41,11 @@ router.get('/target/:id/top/:value', async (req, res) => {
 
 
   try {
-    // Find target by ID
     const target = await Target.findOne({ _id: req.params.id });
     if (!target) {
       return res.status(404).send("Target not found.");
     }
 
-    // Find submissions for the target (consider filtering by user if needed)
     const submissions = await Submission.find({ targetId: req.params.id })
       .sort({ score: -1 })
       .limit(req.params.value); 
