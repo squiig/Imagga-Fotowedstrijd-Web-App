@@ -37,7 +37,7 @@ app.use('/read', passport.authenticate('jwt', { session: false }), checkRole(['u
 
 // catch 404 and forward to error handler
 app.use(async function (req, res, next) {
-  next(createError(404, await req.body.text()));
+  next(createError(404, await req.text()));
 });
 
 // generic error handler
