@@ -92,7 +92,7 @@ router.get('/targets/user', async function (req, res) {
  *                     example: Some description
  *                   imageData:
  *                     type: string
- *      404:
+ *       404:
  *         description: resource not found
  *       500:
  *         description: An error occurred
@@ -158,7 +158,7 @@ router.get('/targets/active', async function (req, res) {
  *                   score:
  *                     type: number
  *                     example: 150
- *        404:
+ *       404:
  *         description: resource not found
  *       500:
  *         description: An error occurred
@@ -372,7 +372,7 @@ router.get('/targets', checkRole(['admin']), async function (req, res) {
  *                 score:
  *                   type: number
  *                   example: 150
- *        404:
+ *       404:
  *         description: resource not found
  *       500:
  *         description: An error occurred
@@ -443,7 +443,7 @@ router.get('/submission/target/:id/user', async function (req, res) {
  *                 score:
  *                   type: number
  *                   example: 150
- *        404:
+ *       404:
  *         description: resource not found
  *       500:
  *         description: An error occurred
