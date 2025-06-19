@@ -35,18 +35,18 @@ async function compareImage(target, submissionImage) {
                 axios.request(targetConfig),
                 axios.request(entryConfig)
               ]);
-              
+
             let score = compareTags(firstResponse.data.result.tags, secondResponse.data.result.tags);
             return score;
         } catch (error) {
             console.log("error with imagga call: " + error)
             throw {message:"GetTargetWithTags went wrong!", code: 424};
         }
-   
 
 
-        
-    } catch (message) {
+
+
+    } catch (error) {
         console.log("error in tagMatcher: " + error)
         throw {message: error.message, code: error.code||500};
     }
